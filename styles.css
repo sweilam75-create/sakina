@@ -1,0 +1,159 @@
+:root{
+  --green:#0b5d3b; --green-dark:#084a2f; --green-soft:#e7f3ec;
+  --gold:#c9a227; --gold-soft:#f7efdc;
+  --cream:#faf7ef; --ink:#1f2a24; --muted:#6b7a70;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Tajawal',system-ui,sans-serif;
+  background:var(--cream); color:var(--ink);
+  padding-bottom:150px; min-height:100vh;
+}
+.hidden{display:none!important}
+
+.app-header{
+  background:linear-gradient(135deg,var(--green),var(--green-dark));
+  color:#fff; text-align:center; padding:22px 16px 18px;
+  border-bottom:4px solid var(--gold);
+}
+.app-header h1{font-size:2.2rem;font-weight:800;letter-spacing:.5px}
+.tagline{opacity:.9;margin-top:4px;font-size:.95rem}
+
+main{max-width:720px;margin:0 auto;padding:14px}
+.tab{display:none}
+.tab.active{display:block}
+
+/* bottom nav */
+.bottom-nav{
+  position:fixed;bottom:0;right:0;left:0;z-index:30;
+  display:flex;background:var(--green);
+  border-top:3px solid var(--gold);
+}
+.nav-btn{
+  flex:1;background:none;border:none;color:#cfe6d8;
+  padding:10px 4px 12px;font-size:1rem;font-family:inherit;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;
+}
+.nav-btn .nav-icon{font-size:1.3rem}
+.nav-btn.active{color:#fff;background:rgba(255,255,255,.12)}
+
+.credit{
+  position:fixed;bottom:64px;right:0;left:0;z-index:20;text-align:center;
+  color:var(--muted);font-size:.85rem;padding:6px;background:var(--cream);
+  border-top:1px solid #e5ddc9;
+}
+
+.btn{
+  background:var(--green);color:#fff;border:none;border-radius:14px;
+  padding:12px 18px;font-size:1.05rem;font-weight:700;font-family:inherit;
+  cursor:pointer;box-shadow:0 2px 6px rgba(11,93,59,.25);
+}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--green-soft);color:var(--green);box-shadow:none}
+
+.search-wrap{position:sticky;top:0;background:var(--cream);padding:8px 0;z-index:5}
+input[type=search]{
+  width:100%;padding:14px 16px;font-size:1.1rem;font-family:inherit;
+  border:2px solid #d9e5dc;border-radius:14px;background:#fff;color:var(--ink);
+}
+input[type=search]:focus{outline:none;border-color:var(--green)}
+
+/* surah list */
+.surah-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.surah-item{
+  display:flex;align-items:center;gap:12px;background:#fff;
+  border:1px solid #e3ecdf;border-radius:14px;padding:14px;
+  cursor:pointer;text-align:right;font-family:inherit;width:100%;
+}
+.surah-item:active{background:var(--green-soft)}
+.surah-num{
+  min-width:44px;height:44px;border-radius:50%;
+  background:var(--gold-soft);color:var(--green-dark);border:2px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;
+}
+.surah-name{font-size:1.25rem;font-weight:700;flex:1}
+.surah-meta{color:var(--muted);font-size:.85rem}
+
+/* reading */
+.read-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.font-ctl{display:flex;gap:8px}
+.read-surah-name{
+  text-align:center;color:var(--green);font-size:1.7rem;font-weight:800;
+  background:var(--green-soft);border:2px solid var(--gold);border-radius:16px;
+  padding:10px;margin-bottom:12px;
+}
+.basmala{
+  font-family:'Amiri Quran',serif;text-align:center;font-size:1.6rem;
+  color:var(--green-dark);margin:6px 0 16px;
+}
+.ayah-text{
+  font-family:'Amiri Quran',serif;font-size:1.9rem;line-height:2.3;
+  text-align:justify;background:#fff;border-radius:16px;padding:20px 18px;
+  border:1px solid #e8e0cb;
+}
+.ayah-num{color:var(--gold);font-size:1.2rem;padding:0 2px}
+.read-nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+
+/* reciters */
+.hint{color:var(--muted);margin-bottom:12px;font-size:1rem;line-height:1.7}
+.reciter-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.reciter-card{
+  background:#fff;border:2px solid #e3ecdf;border-radius:16px;padding:18px 12px;
+  font-family:inherit;font-size:1.15rem;font-weight:700;color:var(--green-dark);
+  cursor:pointer;text-align:center;
+}
+.reciter-card:active{background:var(--green-soft)}
+.reciter-card .rstyle{display:block;color:var(--gold);font-size:.85rem;margin-top:4px}
+.reciter-name{font-size:1.3rem;color:var(--green);font-weight:800}
+
+.audio-row{display:flex;align-items:center;gap:10px}
+.audio-row .surah-name{font-size:1.1rem}
+.icon-btn{
+  border:none;border-radius:12px;padding:10px 12px;font-size:1.15rem;cursor:pointer;
+  background:var(--green-soft);color:var(--green);
+}
+.icon-btn.dl-done{background:var(--gold-soft);color:var(--green-dark)}
+.dl-progress{font-size:.8rem;color:var(--muted);min-width:44px;text-align:center}
+
+.player-bar{
+  position:fixed;bottom:108px;right:12px;left:12px;z-index:25;
+  background:var(--green-dark);color:#fff;border-radius:16px;padding:10px 14px;
+  display:flex;align-items:center;gap:12px;box-shadow:0 6px 18px rgba(0,0,0,.3);
+  border:2px solid var(--gold);
+}
+.play-btn{
+  width:52px;height:52px;border-radius:50%;border:none;background:var(--gold);
+  color:var(--green-dark);font-size:1.4rem;cursor:pointer;flex-shrink:0;
+}
+.player-info{flex:1;min-width:0}
+.player-title{font-size:.95rem;font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#seek{width:100%;accent-color:var(--gold)}
+
+/* adhkar */
+.adhkar-cards{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+.adhkar-card{
+  display:flex;align-items:center;gap:16px;background:#fff;
+  border:2px solid var(--gold);border-radius:18px;padding:22px;
+  font-family:inherit;font-size:1.4rem;font-weight:800;color:var(--green-dark);
+  cursor:pointer;
+}
+.adhkar-card:active{background:var(--gold-soft)}
+.ac-icon{font-size:2rem}
+.dhikr-card{
+  background:#fff;border:1px solid #e8e0cb;border-radius:16px;
+  padding:18px;margin-bottom:12px;
+}
+.dhikr-text{font-size:1.25rem;line-height:2;font-weight:500}
+.dhikr-note{color:var(--muted);font-size:.9rem;margin-top:8px;line-height:1.7}
+.dhikr-counter{
+  margin-top:12px;width:100%;background:var(--green);color:#fff;border:none;
+  border-radius:12px;padding:14px;font-size:1.2rem;font-weight:800;font-family:inherit;cursor:pointer;
+}
+.dhikr-counter.done{background:var(--gold);color:var(--green-dark)}
+
+.toast{
+  position:fixed;bottom:170px;right:50%;transform:translateX(50%);
+  background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;
+  z-index:50;font-size:1rem;max-width:90%;
+}

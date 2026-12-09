@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>تلاوة — القرآن الكريم والأذكار</title>
+<meta name="description" content="تطبيق مجاني للقرآن الكريم: قراءة دون إنترنت، تلاوات بصوت كبار القراء، وأذكار الصباح والمساء وقبل النوم.">
+<meta name="theme-color" content="#0b5d3b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="app-header">
+  <h1 id="appTitle">تلاوة</h1>
+  <p class="tagline">القرآن الكريم والأذكار — يعمل دون إنترنت</p>
+</header>
+
+<main id="main">
+
+  <!-- ====== المصحف ====== -->
+  <section id="tab-mushaf" class="tab active">
+    <div id="surahListView">
+      <div class="search-wrap">
+        <input id="surahSearch" type="search" placeholder="ابحث عن سورة…" autocomplete="off">
+      </div>
+      <div id="surahList" class="surah-list"></div>
+    </div>
+    <div id="readView" class="hidden">
+      <div class="read-toolbar">
+        <button id="backToList" class="btn ghost">‹ السور</button>
+        <div class="font-ctl">
+          <button id="fontDown" class="btn ghost" title="تصغير الخط">أ−</button>
+          <button id="fontUp" class="btn ghost" title="تكبير الخط">أ+</button>
+        </div>
+      </div>
+      <h2 id="readSurahName" class="read-surah-name"></h2>
+      <div id="basmala" class="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <div id="ayahText" class="ayah-text"></div>
+      <div class="read-nav">
+        <button id="prevSurah" class="btn">‹ السورة السابقة</button>
+        <button id="nextSurah" class="btn">السورة التالية ›</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== التلاوات ====== -->
+  <section id="tab-audio" class="tab">
+    <div id="reciterView">
+      <p class="hint">اختر القارئ، ثم السورة للاستماع مباشرة أو التنزيل للاستماع دون إنترنت.</p>
+      <div id="reciterList" class="reciter-list"></div>
+    </div>
+    <div id="reciterSurahView" class="hidden">
+      <div class="read-toolbar">
+        <button id="backToReciters" class="btn ghost">‹ القرّاء</button>
+        <h2 id="reciterName" class="reciter-name"></h2>
+      </div>
+      <div class="search-wrap">
+        <input id="audioSurahSearch" type="search" placeholder="ابحث عن سورة…" autocomplete="off">
+      </div>
+      <div id="audioSurahList" class="surah-list"></div>
+    </div>
+    <div id="playerBar" class="player-bar hidden">
+      <button id="playPause" class="play-btn">⏸</button>
+      <div class="player-info">
+        <div id="playerTitle" class="player-title"></div>
+        <input id="seek" type="range" min="0" max="1000" value="0">
+      </div>
+    </div>
+    <audio id="audio" preload="none"></audio>
+  </section>
+
+  <!-- ====== الأذكار ====== -->
+  <section id="tab-adhkar" class="tab">
+    <div id="adhkarHome">
+      <div class="adhkar-cards">
+        <button class="adhkar-card" data-cat="morning"><span class="ac-icon">🌅</span><span>أذكار الصباح</span></button>
+        <button class="adhkar-card" data-cat="evening"><span class="ac-icon">🌇</span><span>أذكار المساء</span></button>
+        <button class="adhkar-card" data-cat="sleep"><span class="ac-icon">🌙</span><span>أذكار قبل النوم</span></button>
+      </div>
+    </div>
+    <div id="adhkarListView" class="hidden">
+      <div class="read-toolbar">
+        <button id="backToAdhkar" class="btn ghost">‹ الأذكار</button>
+        <button id="resetAdhkar" class="btn ghost">إعادة العدّ</button>
+      </div>
+      <h2 id="adhkarTitle" class="reciter-name"></h2>
+      <div id="adhkarList"></div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="tab-mushaf"><span class="nav-icon">📖</span>المصحف</button>
+  <button class="nav-btn" data-tab="tab-audio"><span class="nav-icon">🎧</span>التلاوات</button>
+  <button class="nav-btn" data-tab="tab-adhkar"><span class="nav-icon">🤲</span>الأذكار</button>
+</nav>
+
+<footer class="credit">فكرة وتنفيذ الأستاذ سويلم أحمد</footer>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
