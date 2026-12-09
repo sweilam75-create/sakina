@@ -1,5 +1,5 @@
-const SHELL='tilawa-shell-v1';
-const FONTS='tilawa-fonts-v1';
+const SHELL='sakina-shell-v2';
+const FONTS='sakina-fonts-v1';
 const PRECACHE=[
   './','index.html','styles.css','app.js','manifest.webmanifest',
   'data/quran.json','data/reciters.json','data/adhkar.json',
@@ -16,7 +16,14 @@ self.addEventListener('activate',e=>{
 self.addEventListener('fetch',e=>{
   const url=new URL(e.request.url);
   if(url.origin===location.origin){
-    e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request)));
+    // network-first so updates reach users; cache keeps it working offline
+    e.respondWith(
+      fetch(e.request).then(r=>{
+        const copy=r.clone();
+        caches.open(SHELL).then(c=>c.put(e.request,copy));
+        return r;
+      }).catch(()=>caches.match(e.request))
+    );
     return;
   }
   if(url.hostname==='fonts.googleapis.com'||url.hostname==='fonts.gstatic.com'){
