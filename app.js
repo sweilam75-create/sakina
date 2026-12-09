@@ -10,6 +10,12 @@ const AR=n=>n.toLocaleString('ar-EG');
 const normT=t=>t.replace(/[\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/[\u0671\u0625\u0623\u0622]/g,'\u0627').replace(/\u0629/g,'\u0647').replace(/\u0649/g,'\u064A');
 const pad3=n=>String(n).padStart(3,'0');
 
+async function markOfflineReady(){
+  try{
+    const c=await caches.open('sakina-shell-v3');
+    if(await c.match('data/quran.json'))$('#offlineBadge').classList.remove('hidden');
+  }catch(e){}
+}
 function toast(msg,ms=2600){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.add('hidden'),ms);}
 
 async function boot(){
@@ -21,7 +27,13 @@ async function boot(){
   renderSurahList(QURAN,$('#surahList'),openSurah);
   renderContinue();
   renderReciters();
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+    navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='SW_READY')markOfflineReady();});
+    navigator.serviceWorker.ready.then(()=>markOfflineReady());
+  }
+  window.addEventListener('offline',()=>toast('أنت الآن دون اتصال — سكينة يعمل'));
+  window.addEventListener('online',()=>toast('عاد الاتصال'));
   const last=localStorage.getItem('lastSurah');
   bindUI();
 }
