@@ -20,6 +20,7 @@
 
 <header class="app-header">
   <h1 id="appTitle" class="wordmark">سَكِينَة</h1>
+  <div class="header-ornament">✦ ۞ ✦</div>
   <p class="tagline">القرآن الكريم والأذكار — يعمل دون إنترنت</p>
 </header>
 
@@ -28,6 +29,7 @@
   <!-- ====== المصحف ====== -->
   <section id="tab-mushaf" class="tab active">
     <div id="surahListView">
+      <div id="continueWrap"></div>
       <div class="search-wrap">
         <input id="surahSearch" type="search" placeholder="ابحث عن سورة…" autocomplete="off">
       </div>
@@ -81,9 +83,9 @@
   <section id="tab-adhkar" class="tab">
     <div id="adhkarHome">
       <div class="adhkar-cards">
-        <button class="adhkar-card" data-cat="morning"><span class="ac-icon">🌅</span><span>أذكار الصباح</span></button>
-        <button class="adhkar-card" data-cat="evening"><span class="ac-icon">🌇</span><span>أذكار المساء</span></button>
-        <button class="adhkar-card" data-cat="sleep"><span class="ac-icon">🌙</span><span>أذكار قبل النوم</span></button>
+        <button class="adhkar-card" data-cat="morning"><span class="ac-icon">🌅</span><span class="ac-body"><span class="ac-title">أذكار الصباح</span><span class="ac-progress" data-prog="morning"></span></span></button>
+        <button class="adhkar-card" data-cat="evening"><span class="ac-icon">🌇</span><span class="ac-body"><span class="ac-title">أذكار المساء</span><span class="ac-progress" data-prog="evening"></span></span></button>
+        <button class="adhkar-card" data-cat="sleep"><span class="ac-icon">🌙</span><span class="ac-body"><span class="ac-title">أذكار قبل النوم</span><span class="ac-progress" data-prog="sleep"></span></span></button>
       </div>
     </div>
     <div id="adhkarListView" class="hidden">

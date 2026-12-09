@@ -19,6 +19,7 @@ async function boot(){
     fetch('data/adhkar.json').then(r=>r.json()),
   ]);
   renderSurahList(QURAN,$('#surahList'),openSurah);
+  renderContinue();
   renderReciters();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   const last=localStorage.getItem('lastSurah');
@@ -49,6 +50,7 @@ function bindUI(){
   $('#playPause').onclick=togglePlay;
   $('#seek').oninput=e=>{const a=$('#audio');if(a.duration)a.currentTime=e.target.value/1000*a.duration;};
   document.querySelectorAll('.adhkar-card').forEach(c=>c.onclick=()=>openAdhkar(c.dataset.cat));
+  renderAdhkarProgress();
   $('#resetAdhkar').onclick=resetAdhkar;
   const a=$('#audio');
   a.ontimeupdate=()=>{if(a.duration)$('#seek').value=a.currentTime/a.duration*1000;};
@@ -71,6 +73,7 @@ function openSurah(n){
   const s=QURAN[n-1];
   $('#surahListView').classList.add('hidden');$('#readView').classList.remove('hidden');
   $('#readSurahName').textContent=`سورة ${s.name}`;
+  renderContinue();
   $('#basmala').style.display=(n===9||n===1)?'none':'block';
   const t=$('#ayahText');
   t.style.fontSize=state.fontSize+'px';
@@ -90,7 +93,7 @@ function renderReciters(){
   const el=$('#reciterList');el.innerHTML='';
   RECITERS.forEach(r=>{
     const b=document.createElement('button');b.className='reciter-card';
-    b.innerHTML=`${r.name}<span class="rstyle">${r.style}</span>`;
+    b.innerHTML=`${r.name}<span class="rmeta">${r.country} · ${r.style}</span>`;
     b.onclick=()=>{state.reciter=r;$('#reciterView').classList.add('hidden');$('#reciterSurahView').classList.remove('hidden');$('#reciterName').textContent=r.name;renderAudioSurahs(QURAN);};
     el.appendChild(b);
   });
@@ -166,6 +169,7 @@ const CATS={morning:'أذكار الصباح',evening:'أذكار المساء',
 let adhkarCat=null;
 function adhkarState(cat){try{return JSON.parse(localStorage.getItem('adhkar-'+cat)||'[]');}catch(e){return[];}}
 function openAdhkar(cat){
+  renderAdhkarProgress();
   adhkarCat=cat;
   $('#adhkarHome').classList.add('hidden');$('#adhkarListView').classList.remove('hidden');
   $('#adhkarTitle').textContent=CATS[cat];
@@ -188,6 +192,7 @@ function renderAdhkar(){
       if(s[i]>=d.count){btn.classList.add('done');btn.textContent='تمّت ✓';}
       else btn.textContent=`التكرار: ${AR(s[i])} / ${AR(d.count)}`;
       if(navigator.vibrate)navigator.vibrate(15);
+      renderAdhkarProgress();
     };
     el.appendChild(card);
   });
@@ -195,7 +200,26 @@ function renderAdhkar(){
 function resetAdhkar(){
   if(!adhkarCat)return;
   localStorage.removeItem('adhkar-'+adhkarCat);
-  renderAdhkar();toast('أُعيد العدّ');
+  renderAdhkar();renderAdhkarProgress();toast('أُعيد العدّ');
+}
+
+function renderContinue(){
+  const n=+(localStorage.getItem('lastSurah')||0);
+  const w=$('#continueWrap');
+  if(!n){w.innerHTML='';return;}
+  const s=QURAN[n-1];
+  w.innerHTML=`<button class="continue-card" id="continueBtn">
+    <span class="cc-label">متابعة القراءة</span>
+    <span class="cc-surah">سورة ${s.name} ‹</span>
+  </button>`;
+  $('#continueBtn').onclick=()=>openSurah(n);
+}
+function renderAdhkarProgress(){
+  document.querySelectorAll('.ac-progress').forEach(el=>{
+    const cat=el.dataset.prog,list=ADHKAR[cat]||[],st=adhkarState(cat);
+    const done=list.filter((d,i)=>(st[i]||0)>=d.count).length;
+    el.textContent=done?`أنجزت ${AR(done)} من ${AR(list.length)}`:`${AR(list.length)} ذكرًا`;
+  });
 }
 
 boot();
