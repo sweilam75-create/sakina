@@ -1,4 +1,4 @@
-/* تلاوة — Quran & Adhkar PWA */
+/* سكينة — Quran & Adhkar PWA */
 const $=s=>document.querySelector(s);
 const AUDIO_CACHE='tilawa-audio-v1';
 let QURAN=[],RECITERS=[],ADHKAR={};
@@ -71,7 +71,7 @@ function openSurah(n){
   const s=QURAN[n-1];
   $('#surahListView').classList.add('hidden');$('#readView').classList.remove('hidden');
   $('#readSurahName').textContent=`سورة ${s.name}`;
-  $('#basmala').style.display=(n===9)?'none':'block';
+  $('#basmala').style.display=(n===9||n===1)?'none':'block';
   const t=$('#ayahText');
   t.style.fontSize=state.fontSize+'px';
   t.innerHTML=s.ayahs.map((a,i)=>`${a} <span class="ayah-num">﴿${AR(i+1)}﴾</span>`).join(' ');

@@ -17,7 +17,7 @@ body{
   color:#fff; text-align:center; padding:22px 16px 18px;
   border-bottom:4px solid var(--gold);
 }
-.app-header h1{font-size:2.2rem;font-weight:800;letter-spacing:.5px}
+.app-header h1.wordmark{font-family:'Amiri Quran',serif;font-size:3rem;font-weight:400;color:var(--gold-soft);text-shadow:0 2px 8px rgba(0,0,0,.3)}
 .tagline{opacity:.9;margin-top:4px;font-size:.95rem}
 
 main{max-width:720px;margin:0 auto;padding:14px}
