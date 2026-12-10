@@ -1,4 +1,4 @@
-const SHELL='sakina-shell-v4';
+const SHELL='sakina-shell-v5';
 const FONTS='sakina-fonts-v1';
 const AUDIO='tilawa-audio-v1';
 const PRECACHE=[
@@ -75,7 +75,7 @@ function isSimOff(){ // any client asked; self-expiring
 async function networkFirst(req){
   try{
     if(isSimOff())throw new Error('simulated offline');
-    const r=await fetch(req);
+    const r=await fetch(req,{cache:'no-cache'});
     if(r&&r.ok){const c=await caches.open(SHELL);c.put(req,r.clone());}
     return r;
   }catch(e){
@@ -101,8 +101,11 @@ self.addEventListener('fetch',e=>{
     e.respondWith((async()=>{
       if(!isSimOff()){
         try{
-          const r=await fetch(e.request);
-          if(r&&r.ok){const copy=r.clone();caches.open(SHELL).then(c=>c.put('index.html',copy));}
+          const r=await fetch(e.request,{cache:'no-cache'});
+          if(r&&r.ok){
+            const p=new URL(e.request.url).pathname;
+            if(p.endsWith('/')||p.endsWith('/index.html')){const copy=r.clone();caches.open(SHELL).then(c=>c.put('index.html',copy));}
+          }
           return r;
         }catch(err){/* fall through to cache */}
       }
