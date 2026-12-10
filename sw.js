@@ -1,10 +1,10 @@
-const SHELL='sakina-shell-v5';
+const SHELL='sakina-shell-v6';
 const FONTS='sakina-fonts-v1';
 const AUDIO='tilawa-audio-v1';
 const PRECACHE=[
   './','index.html','styles.css','app.js','manifest.webmanifest',
   'data/quran.json','data/reciters.json','data/adhkar.json',
-  'icons/icon-192.png','icons/icon-512.png'
+  'icons/icon-192.png','icons/icon-512.png','icons/maskable-192.png','icons/maskable-512.png','icons/apple-touch-icon.png','icons/favicon-32.png','icons/favicon-64.png'
 ];
 
 // --- resilient, resumable precache (atomic addAll killed installs on any single failure) ---
