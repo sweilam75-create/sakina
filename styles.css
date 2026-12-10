@@ -248,3 +248,8 @@ input[type=search]:focus{outline:none;border-color:var(--gold)}
 .surah-banner{display:block;text-align:center;font-family:'Amiri',serif;font-weight:700;font-size:1.5rem;color:var(--green-dark);background:linear-gradient(135deg,var(--green-soft),#f2f9f4);border:2px solid var(--gold);outline:1px solid var(--gold-light);outline-offset:2px;border-radius:12px;padding:6px;margin:10px 2px 8px}
 .basmala-line{display:block;text-align:center;font-family:'Amiri Quran',serif;color:var(--green-dark);font-size:1.25em;margin:4px 0 6px}
 .page-num{text-align:center;color:var(--gold);font-family:'Amiri',serif;font-weight:700;font-size:1.25rem;margin-top:8px;border-top:1px solid var(--gold-light);padding-top:8px}
+
+body.reading .app-header{padding:8px 0 10px}
+body.reading .app-header h1.wordmark{font-size:1.9rem;margin:0}
+body.reading .header-ornament,body.reading .tagline,body.reading .offline-badge{display:none}
+.page-sheet .ayah-text.page-text{line-height:2.05;min-height:0}

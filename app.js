@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s);
 const AUDIO_CACHE='tilawa-audio-v1';
 let QURAN=[],RECITERS=[],ADHKAR={};
 let state={tab:'tab-mushaf',surah:null,reciter:null,
-  fontSize:+(localStorage.getItem('fontSize')||30),
+  fontSize:+(localStorage.getItem('pageFont')||22),
   current:{reciter:null,surah:null}};
 
 const AR=n=>n.toLocaleString('ar-EG');
@@ -84,6 +84,7 @@ function bindUI(){
   document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>{
     document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x===b));
     document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.id===b.dataset.tab));
+    document.body.classList.toggle('reading',b.dataset.tab==='tab-mushaf'&&!$('#readView').classList.contains('hidden'));
   });
   $('#surahSearch').oninput=e=>{
     const q=normT(e.target.value.trim());
@@ -93,7 +94,7 @@ function bindUI(){
     const q=normT(e.target.value.trim());
     renderAudioSurahs(QURAN.filter(s=>!q||s.plain.includes(q)));
   };
-  $('#backToList').onclick=()=>{$('#readView').classList.add('hidden');$('#surahListView').classList.remove('hidden');renderMarks();};
+  $('#backToList').onclick=()=>{$('#readView').classList.add('hidden');$('#surahListView').classList.remove('hidden');document.body.classList.remove('reading');renderMarks();};
   $('#markBtn').onclick=toggleMark;
   document.querySelectorAll('.seg-btn').forEach(b=>b.onclick=()=>{
     document.querySelectorAll('.seg-btn').forEach(x=>x.classList.toggle('active',x===b));
@@ -107,8 +108,8 @@ function bindUI(){
     if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)openPage(curPage+(dx>0?1:-1));},{passive:true});
   $('#backToReciters').onclick=()=>{$('#reciterSurahView').classList.add('hidden');$('#reciterView').classList.remove('hidden');};
   $('#backToAdhkar').onclick=()=>{$('#adhkarListView').classList.add('hidden');$('#adhkarHome').classList.remove('hidden');};
-  $('#fontUp').onclick=()=>setFont(state.fontSize+2);
-  $('#fontDown').onclick=()=>setFont(Math.max(20,state.fontSize-2));
+  $('#fontUp').onclick=()=>setFont(Math.min(40,state.fontSize+2));
+  $('#fontDown').onclick=()=>setFont(Math.max(16,state.fontSize-2));
   $('#prevSurah').onclick=()=>openPage(curPage-1);
   $('#nextSurah').onclick=()=>openPage(curPage+1);
   $('#playPause').onclick=togglePlay;
@@ -121,7 +122,7 @@ function bindUI(){
   a.onended=()=>{$('#playPause').textContent='▶';};
   a.onerror=()=>{if(!a.getAttribute('src'))return;audioFail(a.src.startsWith('blob:'));};
 }
-function setFont(px){state.fontSize=px;localStorage.setItem('fontSize',px);$('#ayahText').style.fontSize=px+'px';}
+function setFont(px){state.fontSize=px;localStorage.setItem('pageFont',px);$('#ayahText').style.fontSize=px+'px';}
 
 /* ---------- mushaf ---------- */
 function renderSurahList(list,el,cb){
@@ -166,6 +167,7 @@ function openPage(p,noScroll){
   localStorage.setItem('lastPage',p);
   const r=renderPage(p);state.surah=r.first;
   $('#surahListView').classList.add('hidden');$('#readView').classList.remove('hidden');
+  document.body.classList.add('reading');
   const t=$('#ayahText');t.style.fontSize=state.fontSize+'px';t.innerHTML=r.html;
   $('#pgJuz').textContent=`الجزء ${AR(juzOfPage(p))}`;
   $('#pgSurah').textContent=`سورة ${QURAN[r.first-1].name}`;
