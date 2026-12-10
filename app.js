@@ -76,7 +76,7 @@ async function boot(){
   window.addEventListener('offline',()=>toast('أنت الآن دون اتصال — سكينة يعمل'));
   window.addEventListener('online',()=>toast('عاد الاتصال'));
   const last=localStorage.getItem('lastSurah');
-  bindUI();
+  bindUI();bindStudy();
 }
 
 /* ---------- navigation ---------- */
@@ -105,7 +105,7 @@ function bindUI(){
   let tx=null,ty=null;const sh=$('#pageSheet');
   sh.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
   sh.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
-    if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)openPage(curPage+(dx>0?1:-1));},{passive:true});
+    if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){state.ignoreVerseUntil=Date.now()+400;openPage(curPage+(dx>0?1:-1));}},{passive:true});
   $('#backToReciters').onclick=()=>{$('#reciterSurahView').classList.add('hidden');$('#reciterView').classList.remove('hidden');};
   $('#backToAdhkar').onclick=()=>{$('#adhkarListView').classList.add('hidden');$('#adhkarHome').classList.remove('hidden');};
   $('#fontUp').onclick=()=>setFont(Math.min(40,state.fontSize+2));
@@ -158,7 +158,7 @@ function renderPage(p){
       html+=`<div class="surah-banner">سورة ${sr.name}</div>`;
       if(g.s!==1&&g.s!==9)html+=`<div class="basmala-line">${BSM_TXT}</div>`;
     }
-    for(let i=g.from;i<=g.to;i++)html+=`${sr.ayahs[i-1]} <span class="ayah-num">﴿${AR(i)}﴾</span> `;
+    for(let i=g.from;i<=g.to;i++)html+=`<span class="verse-tap" role="button" tabindex="0" aria-haspopup="dialog" aria-label="تفسير الآية ${AR(i)} من سورة ${escText(sr.name)}" data-s="${g.s}" data-a="${i}">${verseMarkup(g.s,i,sr.ayahs[i-1])} <span class="ayah-num">﴿${AR(i)}﴾</span></span> `;
   });
   return {html,first:segs[0].s};
 }
@@ -186,7 +186,7 @@ function toggleMark(){
   else{m.push({page:curPage,t:Date.now()});toast(`حُفظت علامة عند الصفحة ${AR(curPage)}`);}
   localStorage.setItem('marks',JSON.stringify(m));updateMarkBtn();renderMarks();
 }
-function updateMarkBtn(){const on=marks().some(x=>x.page===curPage);const b=$('#markBtn');b.classList.toggle('on',on);b.textContent=on?'🔖 محفوظة':'🔖 علامة';}
+function updateMarkBtn(){const on=marks().some(x=>x.page===curPage);const b=$('#markBtn');b.classList.toggle('on',on);b.textContent=on?'✓ محفوظة':'علامة';}
 function renderIndex(){
   const j=$('#juzList');j.innerHTML='';
   PAGES.juz.forEach((p,i)=>{

@@ -63,12 +63,13 @@
     <div id="readView" class="hidden">
       <div class="read-toolbar">
         <button id="backToList" class="btn ghost">‹ الفهرس</button>
-        <button id="markBtn" class="btn ghost mark-btn" title="علامة">🔖 علامة</button>
+        <button id="markBtn" class="btn ghost mark-btn" title="علامة">علامة</button>
         <div class="font-ctl">
           <button id="fontDown" class="btn ghost" title="تصغير الخط">أ−</button>
           <button id="fontUp" class="btn ghost" title="تكبير الخط">أ+</button>
         </div>
       </div>
+      <div class="study-toolbar"><p>اضغط آية لقراءة تفسيرها</p><button id="tajToggle" type="button" aria-pressed="false">ألوان التجويد</button><button id="tajKey" type="button" aria-label="مفتاح ألوان التجويد">؟</button></div>
       <div class="page-head"><span id="pgJuz"></span><span id="pgSurah"></span><span id="pgHizb"></span></div>
       <div id="pageSheet" class="page-sheet">
         <div id="ayahText" class="ayah-text page-text"></div>
@@ -129,15 +130,48 @@
 </main>
 
 <nav class="bottom-nav">
-  <button class="nav-btn active" data-tab="tab-mushaf"><span class="nav-icon">📖</span>المصحف</button>
-  <button class="nav-btn" data-tab="tab-audio"><span class="nav-icon">🎧</span>التلاوات</button>
-  <button class="nav-btn" data-tab="tab-adhkar"><span class="nav-icon">🤲</span>الأذكار</button>
+  <button class="nav-btn active" data-tab="tab-mushaf"><svg class="nav-icon" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15m0-15c-2.5-2-6-2.5-9-1v15c3-1.5 6.5-1 9 1 2.5-2 6-2.5 9-1V4c-3-1.5-6.5-1-9 1Z"/></svg>المصحف</button>
+  <button class="nav-btn" data-tab="tab-audio"><svg class="nav-icon" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14V12a9 9 0 0 1 18 0v2m-18 0v4a2 2 0 0 0 2 2h2v-8H5a2 2 0 0 0-2 2Zm18 0v4a2 2 0 0 1-2 2h-2v-8h2a2 2 0 0 1 2 2Z"/></svg>التلاوات</button>
+  <button class="nav-btn" data-tab="tab-adhkar"><svg class="nav-icon" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3m-5-1 2 2m8-2-2 2M4 11l1 6 4 4h6l4-4 1-6m-16 0c2.5 0 3 3 4 4l4 2 4-2c1-1 1.5-4 4-4"/></svg>الأذكار</button>
 </nav>
 
-<footer class="credit">فكرة وتنفيذ الأستاذ سويلم أحمد</footer>
+<footer class="credit"><span>فكرة وتنفيذ الأستاذ سويلم أحمد</span><button id="aboutBtn" type="button">عن التطبيق</button></footer>
+
+<dialog class="study-dialog" id="tafsirDialog" aria-labelledby="studyTitle">
+  <header class="sheet-head">
+    <span class="sheet-handle" aria-hidden="true"></span>
+    <div class="sheet-title-row"><div><p class="sheet-eyebrow" id="studyPlace"></p><h2 id="studyTitle">تفسير الآية</h2></div><button class="close-sheet" type="button" aria-label="إغلاق التفسير" autofocus>×</button></div>
+  </header>
+  <div id="studyBody" class="sheet-body">
+    <p id="studyVerse" class="study-verse"></p>
+    <div id="studyBooks" class="book-row" role="group" aria-label="اختر التفسير"></div>
+    <div id="studyText" class="study-text" aria-live="polite"></div>
+  </div>
+  <footer class="sheet-foot"><button id="studyPrev" type="button">‹ الآية السابقة</button><button id="studyNext" type="button">الآية التالية ›</button></footer>
+</dialog>
+<dialog class="study-dialog" id="tajDialog" aria-labelledby="tajTitle">
+  <header class="sheet-head"><span class="sheet-handle" aria-hidden="true"></span><div class="sheet-title-row"><h2 id="tajTitle">مفتاح ألوان التجويد</h2><button class="close-sheet" type="button" aria-label="إغلاق مفتاح الألوان" autofocus>×</button></div></header>
+  <div class="sheet-body"><p class="sheet-intro">تُعرض الألوان بحسب علامات نسخة التجويد من <bdi>AlQuran&nbsp;Cloud</bdi>. بعض الأحكام تشترك في اللون.</p><ul id="ruleList" class="rule-list"></ul><p class="sheet-intro">المصدر: <a href="https://alquran.cloud/tajweed-guide">دليل التجويد</a>.</p></div>
+</dialog>
+<dialog class="study-dialog" id="aboutDialog" aria-labelledby="aboutTitle">
+  <header class="sheet-head"><span class="sheet-handle" aria-hidden="true"></span><div class="sheet-title-row"><h2 id="aboutTitle">عن تطبيق سكينة</h2><button class="close-sheet" type="button" aria-label="إغلاق" autofocus>×</button></div></header>
+  <div class="sheet-body about-body">
+    <p><strong>فكرة وتنفيذ الأستاذ سويلم أحمد</strong></p>
+    <p>سكينة تطبيق مجاني لقراءة القرآن الكريم والاستماع للتلاوات وقراءة الأذكار.</p>
+    <h3>المصادر</h3>
+    <ul>
+      <li>نص المصحف: <a href="https://tanzil.net">مشروع تنزيل (Tanzil)</a>، <a href="https://tanzil.net/docs/text_license">CC BY 3.0</a>.</li>
+      <li>التفاسير الخمسة: <a href="https://tafsir.net">مركز تفسير للدراسات القرآنية</a>، من <a href="https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data">قاعدة بيانات Tafsir MCP</a>، بترخيص <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. عُدّل تنسيق العرض.</li>
+      <li>نسخة التجويد الملونة: <a href="https://alquran.cloud/tajweed-guide">AlQuran Cloud</a>، مع ألوان معدّلة لوضوح القراءة.</li>
+      <li>التلاوات: <a href="https://mp3quran.net/ar">المكتبة الصوتية للقرآن الكريم</a>.</li>
+    </ul>
+    <p>الميسّر والسعدي متاحان بعد اكتمال تجهيز النسخة دون إنترنت. يحمّل القارئ الكتب الثلاثة الأخرى والتلاوات التي يريد حفظها على جهازه.</p>
+  </div>
+</dialog>
 
 <div id="toast" class="toast hidden"></div>
 
-<script src="app.js"></script>
+<script src="study.js" defer></script>
+<script src="app.js" defer></script>
 </body>
 </html>

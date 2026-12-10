@@ -1,9 +1,9 @@
-const SHELL='sakina-shell-v11';
+const SHELL='sakina-shell-v12';
 const FONTS='sakina-fonts-v1';
 const AUDIO='tilawa-audio-v1';
 const PRECACHE=[
-  './','index.html','styles.css','app.js','manifest.webmanifest',
-  'data/quran.json','data/reciters.json','data/adhkar.json','data/pages.json',
+  './','index.html','styles.css','app.js','study.js','manifest.webmanifest',
+  'data/quran.json','data/reciters.json','data/adhkar.json','data/pages.json','data/tajweed.json','data/tafsir/moyassar.json','data/tafsir/saadi.json',
   'icons/icon-192.png','icons/icon-512.png','icons/maskable-192.png','icons/maskable-512.png','icons/apple-touch-icon.png','icons/favicon-32.png','icons/favicon-64.png'
 ];
 
@@ -42,7 +42,7 @@ self.addEventListener('install',e=>{
 self.addEventListener('activate',e=>{
   e.waitUntil(
     caches.keys()
-      .then(keys=>Promise.all(keys.filter(k=>![SHELL,FONTS,AUDIO].includes(k)).map(k=>caches.delete(k))))
+      .then(keys=>Promise.all(keys.filter(k=>k.startsWith('sakina-shell-')&&k!==SHELL).map(k=>caches.delete(k))))
       .then(()=>self.clients.claim())
       .then(async()=>{
         const missing=await ensureCache();
@@ -115,6 +115,10 @@ self.addEventListener('fetch',e=>{
   }
 
   if(url.origin===location.origin){
+    // Optional books are stored only after an explicit download.
+    if(url.pathname.includes('/data/tafsir/')&&url.pathname.endsWith('.json.gz')){
+      e.respondWith(isSimOff()?Promise.resolve(new Response('offline',{status:503})):fetch(e.request));return;
+    }
     if(/\.(js|css|webmanifest)$/.test(url.pathname)){
       e.respondWith(networkFirst(e.request));
     }else{
