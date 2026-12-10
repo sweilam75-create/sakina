@@ -54,13 +54,14 @@ function setupOfflineUX(){
 function toast(msg,ms=2600){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.add('hidden'),ms);}
 
 async function boot(){
-  [QURAN,RECITERS,ADHKAR]=await Promise.all([
+  [QURAN,RECITERS,ADHKAR,PAGES]=await Promise.all([
     fetch('data/quran.json').then(r=>r.json()),
     fetch('data/reciters.json').then(r=>r.json()),
     fetch('data/adhkar.json').then(r=>r.json()),
+    fetch('data/pages.json').then(r=>r.json()),
   ]);
   renderSurahList(QURAN,$('#surahList'),openSurah);
-  renderContinue();
+  renderIndex();renderContinue();
   renderReciters();
   if('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -92,13 +93,24 @@ function bindUI(){
     const q=normT(e.target.value.trim());
     renderAudioSurahs(QURAN.filter(s=>!q||s.plain.includes(q)));
   };
-  $('#backToList').onclick=()=>{$('#readView').classList.add('hidden');$('#surahListView').classList.remove('hidden');};
+  $('#backToList').onclick=()=>{$('#readView').classList.add('hidden');$('#surahListView').classList.remove('hidden');renderMarks();};
+  $('#markBtn').onclick=toggleMark;
+  document.querySelectorAll('.seg-btn').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('.seg-btn').forEach(x=>x.classList.toggle('active',x===b));
+    document.querySelectorAll('.seg-pane').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.seg));
+  });
+  const go=()=>{const v=parseInt(($('#pageJump').value||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),10);if(v>=1&&v<=604)openPage(v);else toast('اكتب رقم صفحة من ١ إلى ٦٠٤');};
+  $('#pageJumpBtn').onclick=go;$('#pageJump').onkeydown=e=>{if(e.key==='Enter')go();};
+  let tx=null,ty=null;const sh=$('#pageSheet');
+  sh.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+  sh.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
+    if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)openPage(curPage+(dx>0?1:-1));},{passive:true});
   $('#backToReciters').onclick=()=>{$('#reciterSurahView').classList.add('hidden');$('#reciterView').classList.remove('hidden');};
   $('#backToAdhkar').onclick=()=>{$('#adhkarListView').classList.add('hidden');$('#adhkarHome').classList.remove('hidden');};
   $('#fontUp').onclick=()=>setFont(state.fontSize+2);
   $('#fontDown').onclick=()=>setFont(Math.max(20,state.fontSize-2));
-  $('#prevSurah').onclick=()=>state.surah>1&&openSurah(state.surah-1);
-  $('#nextSurah').onclick=()=>state.surah<114&&openSurah(state.surah+1);
+  $('#prevSurah').onclick=()=>openPage(curPage-1);
+  $('#nextSurah').onclick=()=>openPage(curPage+1);
   $('#playPause').onclick=togglePlay;
   $('#seek').oninput=e=>{const a=$('#audio');if(a.duration)a.currentTime=e.target.value/1000*a.duration;};
   document.querySelectorAll('.adhkar-card').forEach(c=>c.onclick=()=>openAdhkar(c.dataset.cat));
@@ -116,23 +128,83 @@ function renderSurahList(list,el,cb){
   el.innerHTML='';
   list.forEach(s=>{
     const b=document.createElement('button');b.className='surah-item';
-    b.innerHTML=`<span class="surah-num">${AR(s.n)}</span><span class="surah-name">${s.name}</span><span class="surah-meta">${AR(s.ayahs.length)} آية</span>`;
+    b.innerHTML=`<span class="surah-num">${AR(s.n)}</span><span class="surah-name">${s.name}</span><span class="surah-meta">${AR(s.ayahs.length)} آية${PAGES?' · ص '+AR(surahStartPage(s.n)):''}</span>`;
     b.onclick=()=>cb(s.n);el.appendChild(b);
   });
 }
-function openSurah(n){
-  state.surah=n;localStorage.setItem('lastSurah',n);
-  const s=QURAN[n-1];
+const BSM_TXT='بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+let PAGES=null,curPage=1;
+const lsJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){return d;}};
+const surahStartPage=n=>{const p=PAGES.p;for(let i=0;i<604;i++){if(p[i][0]===n&&p[i][1]===1)return i+1;if(p[i][0]>n)return i;}return 604;};
+const juzOfPage=p=>{let j=1;PAGES.juz.forEach((st,i)=>{if(st<=p)j=i+1;});return j;};
+const hizbOfPage=p=>{let q=1;PAGES.hq.forEach((st,i)=>{if(st<=p)q=i+1;});return q;};
+function pageSegments(p){
+  const [s0,a0]=PAGES.p[p-1];const [s1,a1]=p<604?PAGES.p[p]:[115,1];
+  const segs=[];let s=s0,a=a0;
+  while(s<s1||(s===s1&&a<a1)){
+    const last=QURAN[s-1].ayahs.length;
+    const end=(s===s1)?a1-1:last;
+    segs.push({s,from:a,to:end});
+    s++;a=1;
+  }
+  return segs;
+}
+function renderPage(p){
+  const segs=pageSegments(p);let html='';
+  segs.forEach(g=>{
+    const sr=QURAN[g.s-1];
+    if(g.from===1){
+      html+=`<div class="surah-banner">سورة ${sr.name}</div>`;
+      if(g.s!==1&&g.s!==9)html+=`<div class="basmala-line">${BSM_TXT}</div>`;
+    }
+    for(let i=g.from;i<=g.to;i++)html+=`${sr.ayahs[i-1]} <span class="ayah-num">﴿${AR(i)}﴾</span> `;
+  });
+  return {html,first:segs[0].s};
+}
+function openPage(p,noScroll){
+  p=Math.max(1,Math.min(604,p));curPage=p;
+  localStorage.setItem('lastPage',p);
+  const r=renderPage(p);state.surah=r.first;
   $('#surahListView').classList.add('hidden');$('#readView').classList.remove('hidden');
-  $('#readSurahName').textContent=`سورة ${s.name}`;
-  renderContinue();
-  $('#basmala').style.display=(n===9||n===1)?'none':'block';
-  const t=$('#ayahText');
-  t.style.fontSize=state.fontSize+'px';
-  t.innerHTML=s.ayahs.map((a,i)=>`${a} <span class="ayah-num">﴿${AR(i+1)}﴾</span>`).join(' ');
-  $('#prevSurah').style.visibility=n>1?'visible':'hidden';
-  $('#nextSurah').style.visibility=n<114?'visible':'hidden';
-  window.scrollTo(0,0);
+  const t=$('#ayahText');t.style.fontSize=state.fontSize+'px';t.innerHTML=r.html;
+  $('#pgJuz').textContent=`الجزء ${AR(juzOfPage(p))}`;
+  $('#pgSurah').textContent=`سورة ${QURAN[r.first-1].name}`;
+  $('#pgHizb').textContent=`الحزب ${AR(Math.ceil(hizbOfPage(p)/4))}`;
+  $('#pageNum').textContent=`﴿ ${AR(p)} ﴾`;
+  $('#prevSurah').style.visibility=p>1?'visible':'hidden';
+  $('#nextSurah').style.visibility=p<604?'visible':'hidden';
+  updateMarkBtn();renderContinue();
+  if(!noScroll)window.scrollTo(0,0);
+}
+function openSurah(n){openPage(surahStartPage(n));}
+const marks=()=>lsJ('marks',[]);
+function toggleMark(){
+  let m=marks();const i=m.findIndex(x=>x.page===curPage);
+  if(i>=0){m.splice(i,1);toast('أُزيلت العلامة');}
+  else{m.push({page:curPage,t:Date.now()});toast(`حُفظت علامة عند الصفحة ${AR(curPage)}`);}
+  localStorage.setItem('marks',JSON.stringify(m));updateMarkBtn();renderMarks();
+}
+function updateMarkBtn(){const on=marks().some(x=>x.page===curPage);const b=$('#markBtn');b.classList.toggle('on',on);b.textContent=on?'🔖 محفوظة':'🔖 علامة';}
+function renderIndex(){
+  const j=$('#juzList');j.innerHTML='';
+  PAGES.juz.forEach((p,i)=>{
+    const [s]=PAGES.p[p-1];
+    const b=document.createElement('button');b.className='surah-item';
+    b.innerHTML=`<span class="surah-num">${AR(i+1)}</span><span class="surah-name">الجزء ${AR(i+1)}</span><span class="surah-meta">${QURAN[s-1].name} · ص ${AR(p)}</span>`;
+    b.onclick=()=>openPage(p);j.appendChild(b);
+  });
+  renderMarks();
+}
+function renderMarks(){
+  const el=$('#marksList');if(!el)return;el.innerHTML='';
+  const m=marks().sort((a,b)=>a.page-b.page);
+  if(!m.length){el.innerHTML='<p class="hint">لا علامات بعد. افتح أي صفحة واضغط «🔖 علامة» لحفظ موضعك.</p>';return;}
+  m.forEach(x=>{
+    const s=PAGES.p[x.page-1][0];
+    const b=document.createElement('button');b.className='surah-item';
+    b.innerHTML=`<span class="surah-num">🔖</span><span class="surah-name">صفحة ${AR(x.page)}</span><span class="surah-meta">${QURAN[s-1].name} · الجزء ${AR(juzOfPage(x.page))}</span>`;
+    b.onclick=()=>openPage(x.page);el.appendChild(b);
+  });
 }
 
 /* ---------- audio ---------- */
@@ -269,15 +341,15 @@ function resetAdhkar(){
 }
 
 function renderContinue(){
-  const n=+(localStorage.getItem('lastSurah')||0);
+  const p=+(localStorage.getItem('lastPage')||0);
   const w=$('#continueWrap');
-  if(!n){w.innerHTML='';return;}
-  const s=QURAN[n-1];
+  if(!p||!PAGES){w.innerHTML='';return;}
+  const sn=QURAN[PAGES.p[p-1][0]-1].name;
   w.innerHTML=`<button class="continue-card" id="continueBtn">
-    <span class="cc-label">متابعة القراءة</span>
-    <span class="cc-surah">سورة ${s.name} ‹</span>
+    <span class="cc-label">متابعة القراءة · صفحة ${AR(p)}</span>
+    <span class="cc-surah">سورة ${sn} ‹</span>
   </button>`;
-  $('#continueBtn').onclick=()=>openSurah(n);
+  $('#continueBtn').onclick=()=>openPage(p);
 }
 function renderAdhkarProgress(){
   document.querySelectorAll('.ac-progress').forEach(el=>{

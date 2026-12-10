@@ -44,25 +44,39 @@
         <button id="offlineCardBtn" class="btn ghost hidden">إعادة التجهيز</button>
       </div>
       <div id="continueWrap"></div>
-      <div class="search-wrap">
-        <input id="surahSearch" type="search" placeholder="ابحث عن سورة…" autocomplete="off">
+      <div class="jump-row">
+        <input id="pageJump" type="number" inputmode="numeric" min="1" max="604" placeholder="رقم الصفحة (١–٦٠٤)">
+        <button id="pageJumpBtn" class="btn">اذهب</button>
       </div>
-      <div id="surahList" class="surah-list"></div>
+      <div class="seg" role="tablist">
+        <button class="seg-btn active" data-seg="segSurah">السور</button>
+        <button class="seg-btn" data-seg="segJuz">الأجزاء</button>
+        <button class="seg-btn" data-seg="segMarks">علاماتي</button>
+      </div>
+      <div id="segSurah" class="seg-pane">
+        <div class="search-wrap"><input id="surahSearch" type="search" placeholder="ابحث عن سورة…" autocomplete="off"></div>
+        <div id="surahList" class="surah-list"></div>
+      </div>
+      <div id="segJuz" class="seg-pane hidden"><div id="juzList" class="surah-list"></div></div>
+      <div id="segMarks" class="seg-pane hidden"><div id="marksList" class="surah-list"></div></div>
     </div>
     <div id="readView" class="hidden">
       <div class="read-toolbar">
-        <button id="backToList" class="btn ghost">‹ السور</button>
+        <button id="backToList" class="btn ghost">‹ الفهرس</button>
+        <button id="markBtn" class="btn ghost mark-btn" title="علامة">🔖 علامة</button>
         <div class="font-ctl">
           <button id="fontDown" class="btn ghost" title="تصغير الخط">أ−</button>
           <button id="fontUp" class="btn ghost" title="تكبير الخط">أ+</button>
         </div>
       </div>
-      <h2 id="readSurahName" class="read-surah-name"></h2>
-      <div id="basmala" class="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
-      <div id="ayahText" class="ayah-text"></div>
+      <div class="page-head"><span id="pgJuz"></span><span id="pgSurah"></span><span id="pgHizb"></span></div>
+      <div id="pageSheet" class="page-sheet">
+        <div id="ayahText" class="ayah-text page-text"></div>
+        <div id="pageNum" class="page-num"></div>
+      </div>
       <div class="read-nav">
-        <button id="prevSurah" class="btn">‹ السورة السابقة</button>
-        <button id="nextSurah" class="btn">السورة التالية ›</button>
+        <button id="prevSurah" class="btn">‹ الصفحة السابقة</button>
+        <button id="nextSurah" class="btn">الصفحة التالية ›</button>
       </div>
     </div>
   </section>
