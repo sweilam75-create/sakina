@@ -25,11 +25,23 @@
   <div id="offlineBadge" class="offline-badge hidden">✓ جاهز للعمل دون إنترنت</div>
 </header>
 
+<div id="webViewBanner" class="webview-banner hidden">
+  <span class="wb-text">أنت تفتح سكينة من متصفح مؤقت. ليعمل <b>دون إنترنت</b>: انقله إلى متصفح Chrome — من قائمة ⋮ اختر «فتح في المتصفح» — ثم أضفه إلى الشاشة الرئيسية وافتحه من أيقونته.</span>
+  <button id="wbClose" class="wb-close" title="إغلاق">✕</button>
+</div>
+<div id="swMissingBanner" class="webview-banner hidden">
+  <span class="wb-text">هذا المتصفح لا يدعم العمل دون إنترنت. افتح رابط سكينة في متصفح <b>Chrome</b> لتحصل على النسخة الكاملة دون إنترنت.</span>
+</div>
+
 <main id="main">
 
   <!-- ====== المصحف ====== -->
   <section id="tab-mushaf" class="tab active">
     <div id="surahListView">
+      <div id="offlineCard" class="offline-card hidden">
+        <span id="offlineCardText" class="oc-text">جارٍ تجهيز نسخة دون إنترنت…</span>
+        <button id="offlineCardBtn" class="btn ghost hidden">إعادة التجهيز</button>
+      </div>
       <div id="continueWrap"></div>
       <div class="search-wrap">
         <input id="surahSearch" type="search" placeholder="ابحث عن سورة…" autocomplete="off">

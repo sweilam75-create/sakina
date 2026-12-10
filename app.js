@@ -10,11 +10,44 @@ const AR=n=>n.toLocaleString('ar-EG');
 const normT=t=>t.replace(/[\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/[\u0671\u0625\u0623\u0622]/g,'\u0627').replace(/\u0629/g,'\u0647').replace(/\u0649/g,'\u064A');
 const pad3=n=>String(n).padStart(3,'0');
 
-async function markOfflineReady(){
-  try{
-    const c=await caches.open('sakina-shell-v3');
-    if(await c.match('data/quran.json'))$('#offlineBadge').classList.remove('hidden');
-  }catch(e){}
+function isInAppBrowser(){
+  return /WhatsApp|FBAN|FBAV|Instagram|Line\/|Twitter/i.test(navigator.userAgent);
+}
+function showOfflineReady(){
+  $('#offlineBadge').classList.remove('hidden');
+  const card=$('#offlineCard');
+  card.classList.remove('hidden');card.classList.add('ready');
+  $('#offlineCardText').textContent='نسخة دون إنترنت جاهزة على هذا الجهاز ✓';
+  $('#offlineCardBtn').classList.add('hidden');
+}
+function showOfflineProgress(done,total){
+  const card=$('#offlineCard');
+  card.classList.remove('hidden','ready');
+  $('#offlineCardText').textContent=`جارٍ تجهيز نسخة دون إنترنت… ${AR(Math.round(done/total*100))}٪`;
+}
+function showOfflineIncomplete(missing){
+  const card=$('#offlineCard');
+  card.classList.remove('hidden','ready');
+  $('#offlineCardText').textContent='لم تكتمل نسخة دون إنترنت بعد — تحقق من الاتصال ثم:';
+  $('#offlineCardBtn').classList.remove('hidden');
+}
+function setupOfflineUX(){
+  if(isInAppBrowser() && !localStorage.getItem('wbDismissed')){
+    $('#webViewBanner').classList.remove('hidden');
+  }
+  $('#wbClose').onclick=()=>{localStorage.setItem('wbDismissed','1');$('#webViewBanner').classList.add('hidden');};
+  if(!('serviceWorker' in navigator)){
+    $('#swMissingBanner').classList.remove('hidden');
+    return;
+  }
+  $('#offlineCardBtn').onclick=()=>{
+    showOfflineProgress(0,1);
+    navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({type:'ENSURE_CACHE'});
+  };
+  // ask the SW to verify/repair the offline copy on every load
+  navigator.serviceWorker.ready.then(reg=>{
+    (reg.active||reg.waiting||reg.installing)&& (reg.active||reg.waiting||reg.installing).postMessage({type:'ENSURE_CACHE'});
+  });
 }
 function toast(msg,ms=2600){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.add('hidden'),ms);}
 
@@ -29,9 +62,14 @@ async function boot(){
   renderReciters();
   if('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').catch(()=>{});
-    navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='SW_READY')markOfflineReady();});
-    navigator.serviceWorker.ready.then(()=>markOfflineReady());
+    navigator.serviceWorker.addEventListener('message',e=>{
+      const d=e.data||{};
+      if(d.type==='SW_READY')showOfflineReady();
+      else if(d.type==='CACHE_PROGRESS')showOfflineProgress(d.done,d.total);
+      else if(d.type==='CACHE_INCOMPLETE')showOfflineIncomplete(d.missing);
+    });
   }
+  setupOfflineUX();
   window.addEventListener('offline',()=>toast('أنت الآن دون اتصال — سكينة يعمل'));
   window.addEventListener('online',()=>toast('عاد الاتصال'));
   const last=localStorage.getItem('lastSurah');

@@ -1,4 +1,4 @@
-const SHELL='sakina-shell-v3';
+const SHELL='sakina-shell-v4';
 const FONTS='sakina-fonts-v1';
 const AUDIO='tilawa-audio-v1';
 const PRECACHE=[
@@ -7,24 +7,73 @@ const PRECACHE=[
   'icons/icon-192.png','icons/icon-512.png'
 ];
 
-self.addEventListener('install',e=>{
-  e.waitUntil(
-    caches.open(SHELL)
-      .then(c=>c.addAll(PRECACHE))
-      .then(()=>self.skipWaiting())
-  );
-});
+// --- resilient, resumable precache (atomic addAll killed installs on any single failure) ---
+let precaching=null;
+async function ensureCache(report){
+  if(precaching)return precaching;
+  precaching=(async()=>{
+    const c=await caches.open(SHELL);
+    let done=0;
+    for(const p of PRECACHE){
+      if(await c.match(p)){done++;continue;}
+      let ok=false;
+      for(let attempt=0;attempt<3&&!ok;attempt++){
+        try{const r=await fetch(p,{cache:'no-store'});if(r&&r.ok){await c.put(p,r);ok=true;}}
+        catch(e){await new Promise(r=>setTimeout(r,800*(attempt+1)));}
+      }
+      done++;
+      if(report)report(done,PRECACHE.length);
+    }
+    const missing=[];
+    for(const p of PRECACHE){if(!(await c.match(p)))missing.push(p);}
+    precaching=null;
+    return missing;
+  })();
+  return precaching;
+}
+async function broadcast(msg){
+  const cs=await self.clients.matchAll();
+  cs.forEach(c=>c.postMessage(msg));
+}
 
+self.addEventListener('install',e=>{
+  e.waitUntil(ensureCache().then(()=>self.skipWaiting()));
+});
 self.addEventListener('activate',e=>{
   e.waitUntil(
     caches.keys()
       .then(keys=>Promise.all(keys.filter(k=>![SHELL,FONTS,AUDIO].includes(k)).map(k=>caches.delete(k))))
       .then(()=>self.clients.claim())
-      .then(()=>self.clients.matchAll()).then(cs=>cs.forEach(c=>c.postMessage({type:'SW_READY'})))
+      .then(async()=>{
+        const missing=await ensureCache();
+        broadcast({type:missing.length?'CACHE_INCOMPLETE':'SW_READY',missing});
+      })
   );
 });
 
+// --- test hook: client-scoped simulated offline, auto-resets (never persists for real use) ---
+const simOffline=new Map();
+self.addEventListener('message',e=>{
+  const src=e.source&&e.source.id;
+  if(e.data&&e.data.type==='SIMULATE_OFFLINE'&&src){
+    if(e.data.on){simOffline.set(src,Date.now());setTimeout(()=>simOffline.delete(src),45000);}
+    else simOffline.delete(src);
+    e.source.postMessage({type:'SIMULATE_OFFLINE_ACK',on:simOffline.has(src)});
+    return;
+  }
+  if(e.data&&e.data.type==='ENSURE_CACHE'&&src){
+    ensureCache((d,t)=>e.source.postMessage({type:'CACHE_PROGRESS',done:d,total:t}))
+      .then(missing=>e.source.postMessage({type:missing.length?'CACHE_INCOMPLETE':'SW_READY',missing}));
+  }
+});
+function isSimOff(){ // any client asked; self-expiring
+  const now=Date.now();
+  for(const [k,t] of simOffline){ if(now-t>45000)simOffline.delete(k); }
+  return simOffline.size>0;
+}
+
 async function networkFirst(req){
+  if(isSimOff())throw new Error('simulated offline');
   try{
     const r=await fetch(req);
     if(r&&r.ok){const c=await caches.open(SHELL);c.put(req,r.clone());}
@@ -32,12 +81,13 @@ async function networkFirst(req){
   }catch(e){
     const hit=await caches.match(req,{ignoreSearch:true});
     if(hit)return hit;
-    throw e;
+    return new Response('offline',{status:503,statusText:'Offline'});
   }
 }
 async function cacheFirst(req){
   const hit=await caches.match(req,{ignoreSearch:true});
   if(hit)return hit;
+  if(isSimOff())return new Response('offline',{status:503,statusText:'Offline'});
   const r=await fetch(req);
   if(r&&r.ok){const c=await caches.open(SHELL);c.put(req,r.clone());}
   return r;
@@ -47,21 +97,21 @@ self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const url=new URL(e.request.url);
 
-  // page navigations: network first, offline fallback to the cached app shell
   if(e.request.mode==='navigate'){
-    e.respondWith(
-      fetch(e.request).then(r=>{
-        if(r&&r.ok){const copy=r.clone();caches.open(SHELL).then(c=>c.put('index.html',copy));}
-        return r;
-      }).catch(async()=>{
-        return (await caches.match('index.html'))||(await caches.match('./'))||(await caches.match('/'));
-      })
-    );
+    e.respondWith((async()=>{
+      if(!isSimOff()){
+        try{
+          const r=await fetch(e.request);
+          if(r&&r.ok){const copy=r.clone();caches.open(SHELL).then(c=>c.put('index.html',copy));}
+          return r;
+        }catch(err){/* fall through to cache */}
+      }
+      return (await caches.match('index.html'))||(await caches.match('./'))||new Response('offline',{status:503});
+    })());
     return;
   }
 
   if(url.origin===location.origin){
-    // app code: fresh when online; data/icons: instant from cache
     if(/\.(js|css|webmanifest)$/.test(url.pathname)){
       e.respondWith(networkFirst(e.request));
     }else{
@@ -73,17 +123,20 @@ self.addEventListener('fetch',e=>{
   if(url.hostname==='fonts.googleapis.com'||url.hostname==='fonts.gstatic.com'){
     e.respondWith(caches.open(FONTS).then(async c=>{
       const hit=await c.match(e.request);
-      const net=fetch(e.request).then(r=>{c.put(e.request,r.clone());return r;}).catch(()=>hit);
-      return hit||net;
+      if(hit)return hit;
+      if(isSimOff())return new Response('offline',{status:503});
+      try{const r=await fetch(e.request);c.put(e.request,r.clone());return r;}
+      catch(err){return new Response('offline',{status:503});}
     }));
     return;
   }
 
-  // audio: serve from cache if downloaded, else network (never auto-cache)
   if(url.hostname==='cdn.mp3quran.net'){
     e.respondWith(caches.open(AUDIO).then(async c=>{
       const hit=await c.match(e.request);
-      return hit||fetch(e.request);
+      if(hit)return hit;
+      if(isSimOff())return new Response('offline',{status:503});
+      return fetch(e.request);
     }));
   }
 });
