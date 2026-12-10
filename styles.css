@@ -206,9 +206,9 @@ input[type=search]:focus{outline:none;border-color:var(--gold)}
 .dhikr-counter.done{background:linear-gradient(160deg,var(--gold-light),var(--gold));color:var(--green-dark)}
 
 .toast{
-  position:fixed;bottom:170px;right:50%;transform:translateX(50%);
+  position:fixed;bottom:190px;right:50%;transform:translateX(50%);
   background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;
-  z-index:50;font-size:1rem;max-width:90%;box-shadow:var(--shadow-up);
+  z-index:50;font-size:1rem;width:max-content;max-width:88vw;text-align:center;line-height:1.7;box-shadow:var(--shadow-up);
 }
 
 .offline-badge{
