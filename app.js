@@ -44,6 +44,8 @@ function setupOfflineUX(){
     showOfflineProgress(0,1);
     navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({type:'ENSURE_CACHE'});
   };
+  // ask the browser not to evict our offline copy under storage pressure
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
   // ask the SW to verify/repair the offline copy on every load
   navigator.serviceWorker.ready.then(reg=>{
     (reg.active||reg.waiting||reg.installing)&& (reg.active||reg.waiting||reg.installing).postMessage({type:'ENSURE_CACHE'});
