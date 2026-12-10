@@ -73,8 +73,8 @@ function isSimOff(){ // any client asked; self-expiring
 }
 
 async function networkFirst(req){
-  if(isSimOff())throw new Error('simulated offline');
   try{
+    if(isSimOff())throw new Error('simulated offline');
     const r=await fetch(req);
     if(r&&r.ok){const c=await caches.open(SHELL);c.put(req,r.clone());}
     return r;
