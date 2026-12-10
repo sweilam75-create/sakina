@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;box-sizing:border-box}
+  body{background:#fff}
+  .stage{width:512px;height:512px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 22%, #13714a 0%, #0b5d3b 45%, #063c26 100%)}
+  .frame{position:absolute;inset:20px;border:5px solid #c9a227;border-radius:30px;box-shadow:inset 0 0 0 2px rgba(227,199,102,.3)}
+  .word{font-family:'Amiri',serif;font-weight:700;color:#f7efdc;text-shadow:0 3px 16px rgba(0,0,0,.5);line-height:1.15}
+  .orn{color:#c9a227;font-size:30px;letter-spacing:14px}
+</style>
+</head>
+<body>
+<!-- A: wordmark only -->
+<div class="stage" id="stageA">
+  <div class="frame"></div>
+  <div class="orn" style="margin-bottom:10px">✦ ۞ ✦</div>
+  <div class="word" style="font-size:158px">سَكِينَة</div>
+</div>
+<!-- B: crescent + wordmark -->
+<div class="stage" id="stageB">
+  <div class="frame"></div>
+  <svg width="230" height="230" viewBox="0 0 230 230" style="margin-bottom:2px">
+    <path fill-rule="evenodd" fill="#d4af37" d="M115 35 a80 80 0 1 0 0 160 a80 80 0 1 0 0 -160 M143 31 a68 68 0 1 1 0 136 a68 68 0 1 1 0 -136"/>
+  </svg>
+  <div class="word" style="font-size:118px;margin-top:-8px">سَكِينَة</div>
+</div>
+<!-- C: book + crescent + wordmark -->
+<div class="stage" id="stageC">
+  <div class="frame"></div>
+  <svg width="210" height="210" viewBox="0 0 240 240" style="margin-bottom:0">
+    <path fill-rule="evenodd" fill="#d4af37" d="M120 26 a54 54 0 1 0 0 108 a54 54 0 1 0 0 -108 M140 22 a46 46 0 1 1 0 92 a46 46 0 1 1 0 -92"/>
+    <path d="M40 186 Q85 161 120 186 Q155 161 200 186 L200 208 Q155 183 120 208 Q85 183 40 208 Z" fill="#f7efdc" stroke="#c9a227" stroke-width="5"/>
+    <line x1="120" y1="186" x2="120" y2="208" stroke="#c9a227" stroke-width="5"/>
+  </svg>
+  <div class="word" style="font-size:104px;margin-top:-6px">سَكِينَة</div>
+</div>
+<!-- D: wordmark + mushaf below, no crescent -->
+<div class="stage" id="stageD">
+  <div class="frame"></div>
+  <div class="word" style="font-size:132px;margin-top:-30px">سَكِينَة</div>
+  <svg width="250" height="130" viewBox="0 0 240 130" style="margin-top:6px">
+    <path d="M25 60 Q75 30 120 60 Q165 30 215 60 L215 108 Q165 78 120 108 Q75 78 25 108 Z" fill="#f7efdc" stroke="#c9a227" stroke-width="6"/>
+    <line x1="120" y1="60" x2="120" y2="108" stroke="#c9a227" stroke-width="6"/>
+    <path d="M45 66 Q82 44 108 62" fill="none" stroke="#c9a227" stroke-width="3" opacity=".7"/>
+    <path d="M135 62 Q172 44 195 66" fill="none" stroke="#c9a227" stroke-width="3" opacity=".7"/>
+  </svg>
+</div>
+<script>
+  const v=new URLSearchParams(location.search).get('v');
+  if(v){document.querySelectorAll('.stage').forEach(s=>{if(s.id!=='stage'+v)s.style.display='none';});}
+</script>
+</body>
+</html>
