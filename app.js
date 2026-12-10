@@ -107,7 +107,7 @@ function bindUI(){
   const a=$('#audio');
   a.ontimeupdate=()=>{if(a.duration)$('#seek').value=a.currentTime/a.duration*1000;};
   a.onended=()=>{$('#playPause').textContent='▶';};
-  a.onerror=()=>toast('تعذر التشغيل — تحقق من الاتصال أو نزّل السورة مسبقًا');
+  a.onerror=()=>{if(!a.getAttribute('src'))return;audioFail(a.src.startsWith('blob:'));};
 }
 function setFont(px){state.fontSize=px;localStorage.setItem('fontSize',px);$('#ayahText').style.fontSize=px+'px';}
 
@@ -174,10 +174,23 @@ async function playSurah(r,n){
   state.current={reciter:r,surah:n};
   const url=audioUrl(r,n);
   const cached=await caches.open(AUDIO_CACHE).then(c=>c.match(url));
+  if(!cached&&!navigator.onLine){
+    a.pause();a.removeAttribute('src');a.load();
+    $('#playerBar').classList.remove('hidden');
+    $('#playerTitle').textContent=`سورة ${QURAN[n-1].name} — ${r.name}`;
+    $('#playPause').textContent='▶';
+    toast('هذه السورة غير محمّلة على جوالك. حمّلها مسبقًا بزر التحميل لتسمعها دون إنترنت',6000);
+    return;
+  }
   a.src=cached?URL.createObjectURL(await cached.blob()):url;
   $('#playerBar').classList.remove('hidden');
   $('#playerTitle').textContent=`سورة ${QURAN[n-1].name} — ${r.name}`;
-  a.play().then(()=>$('#playPause').textContent='⏸').catch(()=>toast('تعذر التشغيل — تحقق من الاتصال'));
+  a.play().then(()=>$('#playPause').textContent='⏸').catch(e=>{if(e&&e.name==='NotAllowedError')return;audioFail(a.src.startsWith('blob:'));});
+}
+function audioFail(isLocal){
+  if(isLocal)toast('تعذر تشغيل الملف المحمّل. احذف التحميل ثم حمّل السورة من جديد',5000);
+  else if(!navigator.onLine)toast('هذه السورة غير محمّلة على جوالك. حمّلها مسبقًا بزر التحميل لتسمعها دون إنترنت',6000);
+  else toast('تعذر الوصول إلى التلاوة. تحقق من قوة الإنترنت وحاول مجددًا',4500);
 }
 function togglePlay(){const a=$('#audio');if(a.paused){a.play();$('#playPause').textContent='⏸';}else{a.pause();$('#playPause').textContent='▶';}}
 
@@ -204,7 +217,7 @@ async function downloadSurah(r,n,row){
     btn.onclick=ev=>removeSurah(r,n,btn);
     toast(`نُزّلت سورة ${QURAN[n-1].name} وتعمل الآن دون إنترنت`);
   }catch(e){
-    btn.disabled=false;prog.textContent='';toast('فشل التنزيل — تحقق من الاتصال وحاول مجددًا');
+    btn.disabled=false;prog.textContent='';toast(navigator.onLine?'فشل التنزيل. تحقق من قوة الإنترنت وحاول مجددًا':'لا يوجد اتصال بالإنترنت الآن. التنزيل يحتاج إنترنت، جرّب عند توفره',5000);
   }
 }
 async function removeSurah(r,n,btn){
