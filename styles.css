@@ -547,3 +547,6 @@ body:has(#tab-about.active) .app-header :is(.header-ornament,.tagline,.offline-b
 .study-source-link{color:inherit;text-underline-offset:3px}
 #studyPackProgress{width:100%;accent-color:var(--accent,#245745)}
 #studyPackDialog .print-save-actions{margin-top:10px}
+
+@media(max-width:470px){#surahListView .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}#surahListView .seg-btn{min-height:42px;font-size:.89rem}}
+#hizbList .surah-meta{white-space:normal;text-align:left;line-height:1.45}

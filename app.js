@@ -84,6 +84,7 @@ async function initMushaf(){
   catch(e){toast('تعذّر فتح فهرس المصحف. تحقّق من الاتصال ثم أعد المحاولة.',6000);return;}
   renderSurahList(QURAN,$('#surahList'),openSurah);
   renderIndex();
+  if(!$('#segHizb').classList.contains('hidden'))renderHizbIndex();
   window.openDefaultMushaf();
   window.startAutomaticPrintPack();
 }
@@ -119,6 +120,7 @@ function bindUI(){
     document.querySelectorAll('.seg-btn').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});
     document.querySelectorAll('.seg-pane').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.seg));
     if(b.dataset.seg==='segPages'&&!pageIndexData)renderPageIndex();
+    if(b.dataset.seg==='segHizb'&&PRINT_STARTS.length)renderHizbIndex();
     if(b.dataset.seg==='segSaved')window.renderSavedPages();
   });
   $('#pageIndexSearch').oninput=e=>renderPageIndex(e.target.value);
@@ -148,7 +150,7 @@ function renderSurahList(list,el,cb){
     b.onclick=()=>cb(s.n);el.appendChild(b);
   });
 }
-let PAGES=null, PRINT_STARTS=[];
+let PAGES=null, PRINT_STARTS=[], hizbRendered=false, hizbLoad=null;
 const lsJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){return d;}};
 const escText=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const surahStartPage=n=>window.findPrintedPage(n*1000+1);
@@ -207,6 +209,28 @@ function renderIndex(){
     b.onclick=()=>openPage(p);j.appendChild(b);
   });
   renderMarks();
+}
+function renderHizbIndex(){
+  if(hizbRendered||hizbLoad)return;
+  const host=$('#hizbList');host.textContent='جارٍ فتح فهرس الأحزاب…';
+  hizbLoad=(async()=>{
+    const r=await fetch('data/hizb-starts.json');if(!r.ok)throw Error('Missing Hizb index');
+    const refs=await r.json();
+    if(refs.length!==60||refs[0]!==1001||!refs.every((ref,i)=>Number.isInteger(ref)&&(!i||ref>refs[i-1])&&QURAN[Math.floor(ref/1000)-1]?.ayahs[ref%1000-1]))throw Error('Invalid Hizb data');
+    const list=document.createDocumentFragment();
+    refs.forEach((ref,i)=>{
+      const s=QURAN[Math.floor(ref/1000)-1],a=ref%1000,p=window.findPrintedPage(ref);
+      const b=document.createElement('button');b.type='button';b.className='surah-item hizb-item';b.dataset.hizb=i+1;
+      const label=`${s.name} · الآية ${AR(a)} · ص ${AR(p)}`;
+      b.setAttribute('aria-label',`الحزب ${AR(i+1)}، ${label}`);
+      b.innerHTML=`<span class="surah-num">${AR(i+1)}</span><span class="surah-name">الحزب ${AR(i+1)}</span><span class="surah-meta">${escText(label)}</span>`;
+      b.onclick=()=>openPage(p);list.appendChild(b);
+    });
+    host.replaceChildren(list);hizbRendered=true;
+  })().catch(()=>{
+    const retry=document.createElement('button');retry.type='button';retry.className='btn ghost';retry.textContent='إعادة المحاولة';retry.onclick=renderHizbIndex;
+    host.replaceChildren('تعذّر فتح فهرس الأحزاب. ',retry);
+  }).finally(()=>{hizbLoad=null;});
 }
 function renderMarks(){
   const el=$('#marksList');if(!el)return;el.innerHTML='';

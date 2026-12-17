@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=32">
+<link rel="stylesheet" href="styles.css?v=33">
 </head>
 <body>
 
@@ -56,8 +56,9 @@
       </div>
       <div class="seg" role="group" aria-label="نوع الفهرس">
         <button class="seg-btn active" data-seg="segSurah" aria-pressed="true" aria-controls="segSurah">السور</button>
-        <button class="seg-btn" data-seg="segPages" aria-pressed="false" aria-controls="segPages">الصفحات</button>
         <button class="seg-btn" data-seg="segJuz" aria-pressed="false" aria-controls="segJuz">الأجزاء</button>
+        <button class="seg-btn" data-seg="segHizb" aria-pressed="false" aria-controls="segHizb">الأحزاب</button>
+        <button class="seg-btn" data-seg="segPages" aria-pressed="false" aria-controls="segPages">الصفحات</button>
         <button class="seg-btn" data-seg="segSaved" aria-pressed="false" aria-controls="segSaved">المحفوظة</button>
         <button class="seg-btn" data-seg="segMarks" aria-pressed="false" aria-controls="segMarks">علاماتي</button>
       </div>
@@ -71,6 +72,7 @@
         <div id="pageIndexList" class="page-index-list"></div>
       </div>
       <div id="segJuz" class="seg-pane hidden"><div id="juzList" class="surah-list"></div></div>
+      <div id="segHizb" class="seg-pane hidden"><div id="hizbList" class="surah-list" aria-label="فهرس الأحزاب الستين"></div></div>
       <div id="segSaved" class="seg-pane hidden"><div id="savedPagesList" class="surah-list"></div></div>
       <div id="segMarks" class="seg-pane hidden"><div id="marksList" class="surah-list"></div></div>
     </div>
@@ -172,6 +174,7 @@
       <summary>المصادر والتراخيص</summary>
     <ul>
       <li>بيانات فهرس السور والآيات: <a href="https://tanzil.net">مشروع تنزيل (Tanzil)</a>، <a href="https://tanzil.net/docs/text_license">CC BY 3.0</a>.</li>
+      <li>بدايات الأحزاب: <a href="https://tanzil.net/docs/quran_metadata">بيانات مشروع تنزيل (Tanzil) 1.0</a>، CC BY. استُخرجت بداية كل حزب ورُبطت بصفحتها في مصحف المدينة.</li>
       <li>خط عنوان التطبيق: <a href="fonts/AmiriQuran-OFL.txt">أميري قرآن، SIL OFL 1.1</a>.</li>
       <li>المصحف: <a href="https://qurancomplex.gov.sa/mushaf-printing">مصحف المدينة النبوية، مجمع الملك فهد لطباعة المصحف الشريف</a>، رواية حفص عن عاصم. الخط لعثمان طه، والصفحات المتجهية من <a href="https://quran.ws/blocks/quran-svg/">Quran.ws</a>.</li>
       <li>التفاسير الخمسة: <a href="https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data">مركز تفسير للدراسات القرآنية</a>، <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. حُوّلت إلى نص وعُبئت بحسب السورة دون إضافة تفسير.</li>
@@ -230,8 +233,8 @@
 </dialog>
 <div id="toast" class="toast hidden"></div>
 
-<script src="app.js?v=32" defer></script>
-<script src="print-view.js?v=32" defer></script>
-<script src="printed-study.js?v=32" defer></script>
+<script src="app.js?v=33" defer></script>
+<script src="print-view.js?v=33" defer></script>
+<script src="printed-study.js?v=33" defer></script>
 </body>
 </html>
