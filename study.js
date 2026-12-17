@@ -18,12 +18,23 @@ const tafsirCache='sakina-tafsir-downloads-v1';
 const bookUrl=book=>new URL(`data/tafsir/${book[0]}.json${book[2]?'.gz':''}`,document.baseURI).href;
 const escText=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const arabicDecimal=n=>n.toLocaleString('ar-EG',{minimumFractionDigits:1,maximumFractionDigits:1});
+// Exact independent spellings only, as in the reference image. Reuse the
+// original token (including all attached marks) rather than its matching key.
+const readerWordSet=new Set(['الله','إله','رب']);
+function readerWordMarkup(text){
+  return text.split(/(\s+)/).map(token=>{
+    const key=token.replace(/[\p{M}ـۥۦ]/gu,'').replace(/ٱ/g,'ا');
+    return readerWordSet.has(key)?`<span class="reader-word-accent">${escText(token)}</span>`:escText(token);
+  }).join('');
+}
+const tajTag=/\[([hslnpmqocfwiaudbg])(?::\d+)?\[|\]/g;
 function verseMarkup(s,a,plain){
-  const marked=tajOn&&tajData?.[s-1]?.[a-1];
+  if(!tajOn)return readerWordMarkup(plain);
+  const marked=tajData?.[s-1]?.[a-1];
+  // Preserve the separately sourced, optional Tajweed edition as before.
   if(!marked)return escText(plain);
-  const opening=/\[([hslnpmqocfwiaudbg])(?::\d+)?\[|\]/g;
   let out='',pos=0;
-  for(const m of marked.matchAll(opening)){
+  for(const m of marked.matchAll(tajTag)){
     out+=escText(marked.slice(pos,m.index));
     out+=m[1]?`<span style="color:${RULES[m[1]][1]}">`:'</span>';
     pos=m.index+m[0].length;
@@ -49,14 +60,17 @@ async function updateTajweed(){
     finally{btn.removeAttribute('aria-busy');}
   }
   btn.setAttribute('aria-pressed',String(tajOn));
+  $('#verseColorHint').textContent=tajOn?'عرض نسخة التجويد بدل التمييز الأحمر':'اضغط آية لقراءة تفسيرها';
   if(!$('#readView').classList.contains('hidden')){
-    $('#ayahText').innerHTML=renderPage(curPage).html;
+    $('#ayahText').innerHTML=renderCurrentReading().html;
     markSelected();
   }
 }
 function selectVerse(s,a){
   selected={s,a};
-  if(!pageSegments(curPage).some(g=>g.s===s&&a>=g.from&&a<=g.to)){
+  const inReading=state.surahPage===s||!state.surahPage&&pageSegments(curPage).some(g=>g.s===s&&a>=g.from&&a<=g.to);
+  if(!inReading&&state.surahPage&&isShortSurah(s))openSurah(s);
+  else if(!inReading){
     const i=PAGES.p.findIndex(([sn,an])=>sn>s||(sn===s&&an>a));
     openPage(i<0?604:i);
   }

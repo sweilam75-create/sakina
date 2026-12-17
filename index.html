@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -45,17 +45,23 @@
       </div>
       <div id="continueWrap"></div>
       <div class="jump-row">
-        <input id="pageJump" type="number" inputmode="numeric" min="1" max="604" placeholder="رقم الصفحة (١–٦٠٤)">
+        <input id="pageJump" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="رقم الصفحة" placeholder="رقم الصفحة (١–٦٠٤)">
         <button id="pageJumpBtn" class="btn">اذهب</button>
       </div>
-      <div class="seg" role="tablist">
-        <button class="seg-btn active" data-seg="segSurah">السور</button>
-        <button class="seg-btn" data-seg="segJuz">الأجزاء</button>
-        <button class="seg-btn" data-seg="segMarks">علاماتي</button>
+      <div class="seg" role="group" aria-label="نوع الفهرس">
+        <button class="seg-btn active" data-seg="segSurah" aria-pressed="true" aria-controls="segSurah">السور</button>
+        <button class="seg-btn" data-seg="segPages" aria-pressed="false" aria-controls="segPages">الصفحات</button>
+        <button class="seg-btn" data-seg="segJuz" aria-pressed="false" aria-controls="segJuz">الأجزاء</button>
+        <button class="seg-btn" data-seg="segMarks" aria-pressed="false" aria-controls="segMarks">علاماتي</button>
       </div>
       <div id="segSurah" class="seg-pane">
         <div class="search-wrap"><input id="surahSearch" type="search" placeholder="ابحث عن سورة…" autocomplete="off"></div>
         <div id="surahList" class="surah-list"></div>
+      </div>
+      <div id="segPages" class="seg-pane hidden">
+        <div class="search-wrap"><input id="pageIndexSearch" type="search" placeholder="رقم صفحة أو اسم سورة…" aria-label="ابحث في فهرس الصفحات" autocomplete="off"></div>
+        <div class="page-index-head" aria-hidden="true"><span>ترتيبها</span><span>السورة</span><span>الصفحة</span></div>
+        <div id="pageIndexList" class="page-index-list"></div>
       </div>
       <div id="segJuz" class="seg-pane hidden"><div id="juzList" class="surah-list"></div></div>
       <div id="segMarks" class="seg-pane hidden"><div id="marksList" class="surah-list"></div></div>
@@ -64,12 +70,9 @@
       <div class="read-toolbar">
         <button id="backToList" class="btn ghost">‹ الفهرس</button>
         <button id="markBtn" class="btn ghost mark-btn" title="علامة">علامة</button>
-        <div class="font-ctl">
-          <button id="fontDown" class="btn ghost" title="تصغير الخط">أ−</button>
-          <button id="fontUp" class="btn ghost" title="تكبير الخط">أ+</button>
-        </div>
+        <button id="appearanceBtn" class="btn ghost" type="button" aria-haspopup="dialog">مظهر القراءة</button>
       </div>
-      <div class="study-toolbar"><p>اضغط آية لقراءة تفسيرها</p><button id="tajToggle" type="button" aria-pressed="false">ألوان التجويد</button><button id="tajKey" type="button" aria-label="مفتاح ألوان التجويد">؟</button></div>
+      <div class="study-toolbar"><p id="verseColorHint">اضغط آية لقراءة تفسيرها</p><button id="tajToggle" type="button" aria-pressed="false">ألوان التجويد</button><button id="tajKey" type="button" aria-label="مفتاح ألوان التجويد">؟</button></div>
       <div class="page-head"><span id="pgJuz"></span><span id="pgSurah"></span><span id="pgHizb"></span></div>
       <div id="pageSheet" class="page-sheet">
         <div id="ayahText" class="ayah-text page-text"></div>
@@ -96,6 +99,7 @@
       <div class="search-wrap">
         <input id="audioSurahSearch" type="search" placeholder="ابحث عن سورة…" autocomplete="off">
       </div>
+      <p class="hint audio-offline-hint">نزّل السورة مرة واحدة لكل قارئ. تعني ✓ أن التلاوة محفوظة على هذا الجهاز.</p>
       <div id="audioSurahList" class="surah-list"></div>
     </div>
     <div id="playerBar" class="player-bar hidden">
@@ -137,6 +141,28 @@
 
 <footer class="credit"><span>فكرة وتنفيذ الأستاذ سويلم أحمد</span><button id="aboutBtn" type="button">عن التطبيق</button></footer>
 
+<dialog class="study-dialog appearance-dialog" id="appearanceDialog" aria-labelledby="appearanceTitle">
+  <header class="sheet-head">
+    <span class="sheet-handle" aria-hidden="true"></span>
+    <div class="sheet-title-row"><h2 id="appearanceTitle">مظهر القراءة</h2><button class="close-sheet" type="button" aria-label="إغلاق إعدادات القراءة" autofocus>×</button></div>
+  </header>
+  <div class="sheet-body">
+    <p class="appearance-intro">اختر ما يريح عينك. تُحفظ اختياراتك على هذا الجهاز.</p>
+    <label for="paperChoice">خلفية المصحف</label>
+    <select id="paperChoice"><option value="cream">كريمية</option><option value="sage">خضراء فاتحة</option><option value="white">بيضاء</option></select>
+    <label for="faceChoice">نوع الخط</label>
+    <select id="faceChoice"><option value="amiri">أميري قرآن</option><option value="scheherazade">شهرزاد الجديد</option></select>
+    <label for="weightChoice">سماكة الخط</label>
+    <select id="weightChoice" aria-describedby="weightHint"><option value="400">عادي</option><option value="500">متوسط</option></select>
+    <p class="weight-hint" id="weightHint"></p>
+    <label for="sizeChoice">حجم الخط <output id="sizeDisplay" for="sizeChoice"></output></label>
+    <div class="size-row"><button id="fontDown" type="button" aria-label="تصغير الخط">−</button><input id="sizeChoice" type="range" min="16" max="40" step="2" dir="ltr"><button id="fontUp" type="button" aria-label="تكبير الخط">+</button></div>
+    <p class="preview-caption">معاينة: الإخلاص، الآية ١</p>
+    <p id="appearanceVerse" class="appearance-verse"></p>
+  </div>
+  <footer class="sheet-foot"><button id="resetAppearance" type="button">استعادة الإعدادات الأصلية</button><button id="doneAppearance" type="button">تم</button></footer>
+</dialog>
+
 <dialog class="study-dialog" id="tafsirDialog" aria-labelledby="studyTitle">
   <header class="sheet-head">
     <span class="sheet-handle" aria-hidden="true"></span>
@@ -151,7 +177,7 @@
 </dialog>
 <dialog class="study-dialog" id="tajDialog" aria-labelledby="tajTitle">
   <header class="sheet-head"><span class="sheet-handle" aria-hidden="true"></span><div class="sheet-title-row"><h2 id="tajTitle">مفتاح ألوان التجويد</h2><button class="close-sheet" type="button" aria-label="إغلاق مفتاح الألوان" autofocus>×</button></div></header>
-  <div class="sheet-body"><p class="sheet-intro">تُعرض الألوان بحسب علامات نسخة التجويد من <bdi>AlQuran&nbsp;Cloud</bdi>. بعض الأحكام تشترك في اللون.</p><ul id="ruleList" class="rule-list"></ul><p class="sheet-intro">المصدر: <a href="https://alquran.cloud/tajweed-guide">دليل التجويد</a>.</p></div>
+  <div class="sheet-body"><p class="sheet-intro">تُعرض الألوان بحسب علامات نسخة التجويد من <bdi>AlQuran&nbsp;Cloud</bdi>. بعض الأحكام تشترك في اللون. قد تختلف بعض علامات الضبط في نسخة التجويد عن عرض الرسم العثماني الأساسي.</p><ul id="ruleList" class="rule-list"></ul><p class="sheet-intro">المصدر: <a href="https://alquran.cloud/tajweed-guide">دليل التجويد</a>.</p></div>
 </dialog>
 <dialog class="study-dialog" id="aboutDialog" aria-labelledby="aboutTitle">
   <header class="sheet-head"><span class="sheet-handle" aria-hidden="true"></span><div class="sheet-title-row"><h2 id="aboutTitle">عن تطبيق سكينة</h2><button class="close-sheet" type="button" aria-label="إغلاق" autofocus>×</button></div></header>
@@ -163,6 +189,7 @@
       <li>نص المصحف: <a href="https://tanzil.net">مشروع تنزيل (Tanzil)</a>، <a href="https://tanzil.net/docs/text_license">CC BY 3.0</a>.</li>
       <li>التفاسير الخمسة: <a href="https://tafsir.net">مركز تفسير للدراسات القرآنية</a>، من <a href="https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data">قاعدة بيانات Tafsir MCP</a>، بترخيص <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. عُدّل تنسيق العرض.</li>
       <li>نسخة التجويد الملونة: <a href="https://alquran.cloud/tajweed-guide">AlQuran Cloud</a>، مع ألوان معدّلة لوضوح القراءة.</li>
+      <li>خطوط القراءة: أميري قرآن وشهرزاد الجديد، بترخيص <a href="fonts/ScheherazadeNew-OFL.txt">SIL OFL 1.1</a>. <a href="fonts/AmiriQuran-OFL.txt">ترخيص أميري قرآن</a>.</li>
       <li>التلاوات: <a href="https://mp3quran.net/ar">المكتبة الصوتية للقرآن الكريم</a>.</li>
     </ul>
     <p>الميسّر والسعدي متاحان بعد اكتمال تجهيز النسخة دون إنترنت. يحمّل القارئ الكتب الثلاثة الأخرى والتلاوات التي يريد حفظها على جهازه.</p>
