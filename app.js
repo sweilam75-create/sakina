@@ -80,11 +80,96 @@ async function boot(){
 }
 
 /* ---------- navigation ---------- */
+function setVersePick(on){
+  state.pickVerse=on;
+  $('#pickVerse').setAttribute('aria-pressed',String(on));
+  updateReaderToolsHint();
+}
+function updateReaderToolsHint(){
+  $('#verseColorHint').textContent=state.pickVerse?'المس الآية التي تريد تفسيرها':'المس الصفحة لإخفاء الأدوات';
+}
+function setReaderTools(on){
+  $('#readerTools').classList.toggle('hidden',!on);
+  $('#readerToolsKey').setAttribute('aria-expanded',String(on));
+  if(!on)setVersePick(false);
+}
+function bindReaderTools(){
+  const tools=$('#readerTools'),key=$('#readerToolsKey');
+  const toggle=()=>setReaderTools(tools.classList.contains('hidden'));
+  key.onclick=()=>{toggle();if(!tools.classList.contains('hidden'))$('#backToList').focus({preventScroll:true});};
+  $('#hideReaderTools').onclick=e=>{setReaderTools(false);if(e.detail===0)key.focus({preventScroll:true});};
+  $('#pickVerse').onclick=()=>setVersePick(!state.pickVerse);
+  $('#pageSheet').addEventListener('click',()=>{
+    if(Date.now()<(state.ignoreVerseUntil||0)||!window.getSelection()?.isCollapsed)return;
+    toggle();
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape'||tools.classList.contains('hidden')||document.querySelector('dialog[open]'))return;
+    const focused=tools.contains(document.activeElement);
+    setReaderTools(false);if(focused)key.focus({preventScroll:true});
+  });
+}
+function bindReadingNavigation(){
+  const sheet=$('#pageSheet');
+  function step(d,fromKeyboard=false){
+    const current=state.surahPage||curPage, next=current+d;
+    if(state.surahPage?!isShortSurah(next):next<1||next>604)return;
+    const returnFocus=fromKeyboard&&$('#readView').contains(document.activeElement);
+    if(state.surahPage)openSurah(next);else openPage(next);
+    if(returnFocus)sheet.focus({preventScroll:true});
+  }
+  let start=null;
+  sheet.addEventListener('touchstart',e=>{
+    const t=e.touches[0];
+    start=e.touches.length===1?{id:t.identifier,x:t.clientX,y:t.clientY,time:performance.now(),drift:0}:null;
+  },{passive:true});
+  // A second finger can also land outside the sheet. Never turn while zooming.
+  document.addEventListener('touchstart',e=>{if(e.touches.length!==1)start=null;},{passive:true});
+  sheet.addEventListener('touchmove',e=>{
+    if(!start)return;
+    const t=e.touches[0];
+    if(t?.identifier===start.id)start.drift=Math.max(start.drift,Math.hypot(t.clientX-start.x,t.clientY-start.y));
+  },{passive:true});
+  sheet.addEventListener('touchcancel',()=>{start=null;},{passive:true});
+  sheet.addEventListener('touchend',e=>{
+    const origin=start;start=null;
+    if(!origin||e.touches.length||!window.getSelection()?.isCollapsed)return;
+    const t=Array.from(e.changedTouches).find(t=>t.identifier===origin.id);
+    if(!t)return;
+    const dx=t.clientX-origin.x, dy=t.clientY-origin.y;
+    if(Math.abs(dx)<54||Math.abs(dx)<Math.abs(dy)*1.55){
+      if(e.cancelable&&Math.max(origin.drift,Math.hypot(dx,dy))<=9&&performance.now()-origin.time<=350){
+        // Deliver a quick touch once, even when Chromium suppresses the click after a swipe.
+        e.preventDefault();
+        const target=document.elementFromPoint(t.clientX,t.clientY);
+        if(target instanceof HTMLElement&&sheet.contains(target))target.click();
+      }
+      return;
+    }
+    if(e.cancelable)e.preventDefault(); // Don't turn the swipe's trailing click into a tap.
+    state.ignoreVerseUntil=Date.now()+180;
+    step(dx>0?1:-1);
+  },{passive:false});
+  document.addEventListener('keydown',e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key)||e.repeat||e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    if(!document.body.classList.contains('reading')||document.querySelector('dialog[open]')||!window.getSelection()?.isCollapsed)return;
+    if(e.target.closest?.('input,select,textarea,[contenteditable],.bottom-nav'))return;
+    e.preventDefault();step(e.key==='ArrowRight'?1:-1,true);
+  });
+}
 function bindUI(){
+  const tabPositions=new Map();
   document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>{
-    document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x===b));
+    if(state.tab===b.dataset.tab)return;
+    tabPositions.set(state.tab,window.scrollY);state.tab=b.dataset.tab;
+    document.querySelectorAll('.nav-btn').forEach(x=>{
+      x.classList.toggle('active',x===b);
+      if(x===b)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');
+    });
     document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.id===b.dataset.tab));
+    if(b.dataset.tab!=='tab-mushaf')setReaderTools(false);
     document.body.classList.toggle('reading',b.dataset.tab==='tab-mushaf'&&!$('#readView').classList.contains('hidden'));
+    window.scrollTo({top:state.tab==='tab-about'?0:(tabPositions.get(state.tab)||0),behavior:'instant'});
   });
   $('#surahSearch').oninput=e=>{
     const q=normT(e.target.value.trim());
@@ -94,8 +179,9 @@ function bindUI(){
     const q=normT(e.target.value.trim());
     renderAudioSurahs(QURAN.filter(s=>!q||s.plain.includes(q)));
   };
-  $('#backToList').onclick=()=>{$('#readView').classList.add('hidden');$('#surahListView').classList.remove('hidden');document.body.classList.remove('reading');renderMarks();};
+  $('#backToList').onclick=()=>{setReaderTools(false);$('#readView').classList.add('hidden');$('#surahListView').classList.remove('hidden');document.body.classList.remove('reading');renderMarks();};
   $('#markBtn').onclick=toggleMark;
+  bindReaderTools();
   document.querySelectorAll('.seg-btn').forEach(b=>b.onclick=()=>{
     document.querySelectorAll('.seg-btn').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});
     document.querySelectorAll('.seg-pane').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.seg));
@@ -104,16 +190,10 @@ function bindUI(){
   $('#pageIndexSearch').oninput=e=>renderPageIndex(e.target.value);
   const go=()=>{const v=latinDigits($('#pageJump').value.trim());if(/^\d{1,3}$/.test(v)&&+v>=1&&+v<=604)openPage(+v);else toast('اكتب رقم صفحة من ١ إلى ٦٠٤');};
   $('#pageJumpBtn').onclick=go;$('#pageJump').onkeydown=e=>{if(e.key==='Enter')go();};
-  let tx=null,ty=null;const sh=$('#pageSheet');
-  sh.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
-  sh.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
-    if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){state.ignoreVerseUntil=Date.now()+400;step(dx>0?1:-1);}},{passive:true});
+  bindReadingNavigation();
   $('#backToReciters').onclick=()=>{$('#reciterSurahView').classList.add('hidden');$('#reciterView').classList.remove('hidden');};
   $('#backToAdhkar').onclick=()=>{$('#adhkarListView').classList.add('hidden');$('#adhkarHome').classList.remove('hidden');};
   bindAppearance();
-  const step=d=>{if(state.surahPage){const n=state.surahPage+d;if(isShortSurah(n))openSurah(n);}else openPage(curPage+d);};
-  $('#prevSurah').onclick=()=>step(-1);
-  $('#nextSurah').onclick=()=>step(1);
   $('#playPause').onclick=togglePlay;
   $('#seek').oninput=e=>{const a=$('#audio');if(a.duration)a.currentTime=e.target.value/1000*a.duration;};
   document.querySelectorAll('.adhkar-card').forEach(c=>c.onclick=()=>openAdhkar(c.dataset.cat));
@@ -127,7 +207,7 @@ function bindUI(){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.reciter)syncAudioRows(state.reciter);});
 }
 const APPEARANCE_KEY='sakinaReadingAppearance';
-const baseAppearance=()=>({paper:'cream',face:'scheherazade',weight:500,size:24});
+const baseAppearance=()=>({paper:'cream',face:'amiri',weight:400,size:24,seal:'octagon'});
 let appearance=baseAppearance();
 function readAppearance(){
   const d=baseAppearance();
@@ -137,6 +217,7 @@ function readAppearance(){
     const n=+(x.size||(legacy&&legacy!==22?legacy:d.size));
     if(Number.isFinite(n))d.size=Math.max(16,Math.min(40,Math.round(n/2)*2));
     if(['cream','sage','white'].includes(x.paper))d.paper=x.paper;
+    if(x.seal==='shamsa')d.seal=x.seal;
     if(x.face==='amiri'){d.face='amiri';d.weight=400;}
     if(x.face==='scheherazade'){d.face=x.face;d.weight=+x.weight===500?500:400;}
   }catch(e){}
@@ -145,6 +226,8 @@ function readAppearance(){
 function applyAppearance(save){
   const a=appearance;state.fontSize=a.size;
   document.body.dataset.readerPaper=a.paper;
+  document.body.dataset.readerSeal=a.seal;
+  $('#sealChoice').value=a.seal;
   document.body.dataset.readerFace=a.face;
   document.body.dataset.readerWeight=a.weight;
   $('#ayahText').style.fontSize=a.size+'px';$('#appearanceVerse').style.fontSize=a.size+'px';
@@ -162,6 +245,7 @@ function bindAppearance(){
   $('#appearanceVerse').innerHTML=readerWordMarkup(QURAN[111].ayahs[0]);
   $('#appearanceBtn').onclick=()=>dlg.showModal();
   $('#doneAppearance').onclick=()=>dlg.close();
+  $('#sealChoice').onchange=e=>{appearance.seal=e.target.value;applyAppearance(true);};
   $('#paperChoice').onchange=e=>{appearance.paper=e.target.value;applyAppearance(true);};
   $('#faceChoice').onchange=e=>{appearance.face=e.target.value;appearance.weight=400;applyAppearance(true);};
   $('#weightChoice').onchange=e=>{appearance.weight=+e.target.value;applyAppearance(true);};
@@ -209,6 +293,29 @@ function renderSegments(segs){
   });
   return {html,first:segs[0].s};
 }
+function installReadingMarkup(root,html){
+  root.innerHTML=html;
+  // The seal belongs with the final word. Move the existing nodes without
+  // adding a joiner to the Quran text or changing optional Tajweed spans.
+  for(const verse of root.querySelectorAll('.verse-tap')){
+    const seal=verse.lastElementChild;
+    const walker=document.createTreeWalker(verse,NodeFilter.SHOW_TEXT);
+    const textNodes=[];
+    for(let node;(node=walker.nextNode())&&!seal.contains(node);)textNodes.push(node);
+    const text=textNodes.map(node=>node.data).join('');
+    const tail=text.match(/\S+\s*$/u);
+    if(!tail)continue;
+    let offset=tail.index;
+    for(const node of textNodes){
+      if(offset>=node.length){offset-=node.length;continue;}
+      const range=document.createRange();
+      range.setStart(node,offset);range.setEndAfter(seal);
+      const pair=document.createElement('span');pair.className='verse-end';
+      pair.append(range.extractContents());verse.append(pair);
+      break;
+    }
+  }
+}
 const isShortSurah=n=>Number.isInteger(n)&&n>=93&&n<=114;
 function renderCurrentReading(){const n=state.surahPage;return renderSegments(n?[{s:n,from:1,to:QURAN[n-1].ayahs.length}]:pageSegments(curPage));}
 function openPage(p,noScroll){
@@ -225,21 +332,18 @@ function openSurah(n){
   showReading(surahStartPage(n),n,renderSegments([{s:n,from:1,to:QURAN[n-1].ayahs.length}]));
 }
 function showReading(p,n,r,noScroll){
+  setReaderTools(false);
   curPage=p;state.surahPage=n;state.surah=r.first;
   localStorage.setItem('lastPage',p);
   if(n)localStorage.setItem('lastShortSurah',n);else localStorage.removeItem('lastShortSurah');
   $('#surahListView').classList.add('hidden');$('#readView').classList.remove('hidden');
   document.body.classList.add('reading');
-  const t=$('#ayahText');t.style.fontSize=state.fontSize+'px';t.innerHTML=r.html;
+  const t=$('#ayahText');t.style.fontSize=state.fontSize+'px';installReadingMarkup(t,r.html);
   $('#pageSheet').classList.toggle('short-sheet',!!n);
   $('#pgJuz').textContent=`الجزء ${AR(juzOfPage(p))}`;
   $('#pgSurah').textContent=n?'عرض السورة':`سورة ${QURAN[r.first-1].name}`;
   $('#pgHizb').textContent=`الحزب ${AR(Math.ceil(hizbOfPage(p)/4))}`;
   $('#pageNum').textContent=n?'نهاية السورة':`﴿ ${AR(p)} ﴾`;
-  $('#prevSurah').textContent=n?'السورة السابقة':'الصفحة السابقة';
-  $('#nextSurah').textContent=n?'السورة التالية':'الصفحة التالية';
-  $('#prevSurah').style.visibility=(n?n>93:p>1)?'visible':'hidden';
-  $('#nextSurah').style.visibility=(n?n<114:p<604)?'visible':'hidden';
   updateMarkBtn();renderContinue();
   if(!noScroll)window.scrollTo({top:0,behavior:'instant'});
 }

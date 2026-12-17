@@ -67,20 +67,22 @@
       <div id="segMarks" class="seg-pane hidden"><div id="marksList" class="surah-list"></div></div>
     </div>
     <div id="readView" class="hidden">
-      <div class="read-toolbar">
-        <button id="backToList" class="btn ghost">‹ الفهرس</button>
-        <button id="markBtn" class="btn ghost mark-btn" title="علامة">علامة</button>
-        <button id="appearanceBtn" class="btn ghost" type="button" aria-haspopup="dialog">مظهر القراءة</button>
+      <button id="readerToolsKey" class="reader-tools-key btn ghost" type="button" aria-controls="readerTools" aria-expanded="false">أدوات القراءة</button>
+      <div id="readerTools" class="reading-tools-overlay hidden" role="group" aria-label="أدوات القراءة">
+        <div class="read-toolbar">
+          <button id="backToList" class="btn ghost">‹ الفهرس</button>
+          <button id="markBtn" class="btn ghost mark-btn" title="علامة">علامة</button>
+          <button id="appearanceBtn" class="btn ghost" type="button" aria-haspopup="dialog">مظهر القراءة</button>
+          <button id="hideReaderTools" class="btn ghost" type="button" aria-label="إخفاء أدوات القراءة">×</button>
+        </div>
+        <div class="study-toolbar"><button id="pickVerse" type="button" aria-pressed="false">تفسير آية</button><button id="tajToggle" type="button" aria-pressed="false">ألوان التجويد</button><button id="tajKey" type="button" aria-label="مفتاح ألوان التجويد">؟</button></div>
+        <p class="reader-turn-hint">التقليب بالسحب أو بسهمَي لوحة المفاتيح</p>
+        <p id="verseColorHint" aria-live="polite">المس الصفحة لإخفاء الأدوات</p>
       </div>
-      <div class="study-toolbar"><p id="verseColorHint">اضغط آية لقراءة تفسيرها</p><button id="tajToggle" type="button" aria-pressed="false">ألوان التجويد</button><button id="tajKey" type="button" aria-label="مفتاح ألوان التجويد">؟</button></div>
       <div class="page-head"><span id="pgJuz"></span><span id="pgSurah"></span><span id="pgHizb"></span></div>
-      <div id="pageSheet" class="page-sheet">
+      <div id="pageSheet" class="page-sheet" tabindex="-1" role="region" aria-label="صفحة القراءة" aria-keyshortcuts="ArrowRight ArrowLeft">
         <div id="ayahText" class="ayah-text page-text"></div>
         <div id="pageNum" class="page-num"></div>
-      </div>
-      <div class="read-nav">
-        <button id="prevSurah" class="btn">‹ الصفحة السابقة</button>
-        <button id="nextSurah" class="btn">الصفحة التالية ›</button>
       </div>
     </div>
   </section>
@@ -131,15 +133,40 @@
     </div>
   </section>
 
+  <section id="tab-about" class="tab about-page" aria-labelledby="aboutTitle">
+    <header class="about-hero">
+      <p class="about-kicker">المصحف والتلاوات والأذكار</p>
+      <h2 id="aboutTitle">حول التطبيق</h2>
+      <p>سكينة تطبيق مجاني يجمع قراءة القرآن الكريم بالرسم العثماني، والاستماع إلى التلاوات، وأذكار الصباح والمساء والنوم.</p>
+    </header>
+    <div class="about-credit">
+      <p class="about-credit-ar">فكرة وتطوير سويلم أحمد</p>
+      <p lang="en" dir="ltr">Idea and Development by Sweilam Ahmed</p>
+    </div>
+    <section class="about-card" aria-labelledby="aboutOffline">
+      <h3 id="aboutOffline">دون إنترنت</h3>
+      <p>بعد اكتمال تجهيز النسخة على جهازك، يمكنك قراءة المصحف والأذكار والتفسير الميسّر وتفسير السعدي دون اتصال. للاستماع إلى التلاوات دون إنترنت، نزّل السور التي تريدها أولًا.</p>
+    </section>
+    <details class="about-card about-sources">
+      <summary>المصادر والتراخيص</summary>
+    <ul>
+      <li>نص المصحف: <a href="https://tanzil.net">مشروع تنزيل (Tanzil)</a>، <a href="https://tanzil.net/docs/text_license">CC BY 3.0</a>.</li>
+      <li>التفاسير الخمسة: <a href="https://tafsir.net">مركز تفسير للدراسات القرآنية</a>، من <a href="https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data">قاعدة بيانات Tafsir MCP</a>، بترخيص <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. عُدّل تنسيق العرض.</li>
+      <li>نسخة التجويد الملونة: <a href="https://alquran.cloud/tajweed-guide">AlQuran Cloud</a>، مع ألوان معدّلة لوضوح القراءة.</li>
+      <li>خطوط القراءة: أميري قرآن وشهرزاد الجديد، بترخيص <a href="fonts/ScheherazadeNew-OFL.txt">SIL OFL 1.1</a>. <a href="fonts/AmiriQuran-OFL.txt">ترخيص أميري قرآن</a>.</li>
+      <li>التلاوات: <a href="https://mp3quran.net/ar">المكتبة الصوتية للقرآن الكريم</a>.</li>
+    </ul>
+    </details>
+  </section>
+
 </main>
 
-<nav class="bottom-nav">
-  <button class="nav-btn active" data-tab="tab-mushaf"><svg class="nav-icon" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15m0-15c-2.5-2-6-2.5-9-1v15c3-1.5 6.5-1 9 1 2.5-2 6-2.5 9-1V4c-3-1.5-6.5-1-9 1Z"/></svg>المصحف</button>
+<nav class="bottom-nav" aria-label="التنقل في التطبيق">
+  <button class="nav-btn active" data-tab="tab-mushaf" aria-current="page"><svg class="nav-icon" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15m0-15c-2.5-2-6-2.5-9-1v15c3-1.5 6.5-1 9 1 2.5-2 6-2.5 9-1V4c-3-1.5-6.5-1-9 1Z"/></svg>المصحف</button>
   <button class="nav-btn" data-tab="tab-audio"><svg class="nav-icon" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14V12a9 9 0 0 1 18 0v2m-18 0v4a2 2 0 0 0 2 2h2v-8H5a2 2 0 0 0-2 2Zm18 0v4a2 2 0 0 1-2 2h-2v-8h2a2 2 0 0 1 2 2Z"/></svg>التلاوات</button>
   <button class="nav-btn" data-tab="tab-adhkar"><svg class="nav-icon" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3m-5-1 2 2m8-2-2 2M4 11l1 6 4 4h6l4-4 1-6m-16 0c2.5 0 3 3 4 4l4 2 4-2c1-1 1.5-4 4-4"/></svg>الأذكار</button>
+  <button class="nav-btn" data-tab="tab-about"><svg class="nav-icon" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>حول التطبيق</button>
 </nav>
-
-<footer class="credit"><span>فكرة وتنفيذ الأستاذ سويلم أحمد</span><button id="aboutBtn" type="button">عن التطبيق</button></footer>
 
 <dialog class="study-dialog appearance-dialog" id="appearanceDialog" aria-labelledby="appearanceTitle">
   <header class="sheet-head">
@@ -157,6 +184,9 @@
     <p class="weight-hint" id="weightHint"></p>
     <label for="sizeChoice">حجم الخط <output id="sizeDisplay" for="sizeChoice"></output></label>
     <div class="size-row"><button id="fontDown" type="button" aria-label="تصغير الخط">−</button><input id="sizeChoice" type="range" min="16" max="40" step="2" dir="ltr"><button id="fontUp" type="button" aria-label="تكبير الخط">+</button></div>
+    <label for="sealChoice">زخرفة أرقام الآيات</label>
+    <select id="sealChoice"><option value="octagon">ثمانية ذهبية</option><option value="shamsa">شمسة زرقاء</option></select>
+    <div class="seal-sample" aria-hidden="true"><span class="ayah-num"><span class="ayah-num-digit">١</span></span><span class="ayah-num ayah-num-wide"><span class="ayah-num-digit">١٢٣</span></span></div>
     <p class="preview-caption">معاينة: الإخلاص، الآية ١</p>
     <p id="appearanceVerse" class="appearance-verse"></p>
   </div>
@@ -178,22 +208,6 @@
 <dialog class="study-dialog" id="tajDialog" aria-labelledby="tajTitle">
   <header class="sheet-head"><span class="sheet-handle" aria-hidden="true"></span><div class="sheet-title-row"><h2 id="tajTitle">مفتاح ألوان التجويد</h2><button class="close-sheet" type="button" aria-label="إغلاق مفتاح الألوان" autofocus>×</button></div></header>
   <div class="sheet-body"><p class="sheet-intro">تُعرض الألوان بحسب علامات نسخة التجويد من <bdi>AlQuran&nbsp;Cloud</bdi>. بعض الأحكام تشترك في اللون. قد تختلف بعض علامات الضبط في نسخة التجويد عن عرض الرسم العثماني الأساسي.</p><ul id="ruleList" class="rule-list"></ul><p class="sheet-intro">المصدر: <a href="https://alquran.cloud/tajweed-guide">دليل التجويد</a>.</p></div>
-</dialog>
-<dialog class="study-dialog" id="aboutDialog" aria-labelledby="aboutTitle">
-  <header class="sheet-head"><span class="sheet-handle" aria-hidden="true"></span><div class="sheet-title-row"><h2 id="aboutTitle">عن تطبيق سكينة</h2><button class="close-sheet" type="button" aria-label="إغلاق" autofocus>×</button></div></header>
-  <div class="sheet-body about-body">
-    <p><strong>فكرة وتنفيذ الأستاذ سويلم أحمد</strong></p>
-    <p>سكينة تطبيق مجاني لقراءة القرآن الكريم والاستماع للتلاوات وقراءة الأذكار.</p>
-    <h3>المصادر</h3>
-    <ul>
-      <li>نص المصحف: <a href="https://tanzil.net">مشروع تنزيل (Tanzil)</a>، <a href="https://tanzil.net/docs/text_license">CC BY 3.0</a>.</li>
-      <li>التفاسير الخمسة: <a href="https://tafsir.net">مركز تفسير للدراسات القرآنية</a>، من <a href="https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data">قاعدة بيانات Tafsir MCP</a>، بترخيص <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. عُدّل تنسيق العرض.</li>
-      <li>نسخة التجويد الملونة: <a href="https://alquran.cloud/tajweed-guide">AlQuran Cloud</a>، مع ألوان معدّلة لوضوح القراءة.</li>
-      <li>خطوط القراءة: أميري قرآن وشهرزاد الجديد، بترخيص <a href="fonts/ScheherazadeNew-OFL.txt">SIL OFL 1.1</a>. <a href="fonts/AmiriQuran-OFL.txt">ترخيص أميري قرآن</a>.</li>
-      <li>التلاوات: <a href="https://mp3quran.net/ar">المكتبة الصوتية للقرآن الكريم</a>.</li>
-    </ul>
-    <p>الميسّر والسعدي متاحان بعد اكتمال تجهيز النسخة دون إنترنت. يحمّل القارئ الكتب الثلاثة الأخرى والتلاوات التي يريد حفظها على جهازه.</p>
-  </div>
 </dialog>
 
 <div id="toast" class="toast hidden"></div>

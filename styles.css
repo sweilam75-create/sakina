@@ -56,12 +56,6 @@ main{max-width:720px;margin:0 auto;padding:14px}
 .nav-btn.active{color:#fff}
 .nav-btn.active .nav-icon{transform:translateY(-2px) scale(1.12)}
 
-.credit{
-  position:fixed;bottom:64px;right:0;left:0;z-index:20;text-align:center;
-  color:var(--muted);font-size:.85rem;padding:6px;
-  background:linear-gradient(180deg,transparent,var(--cream) 40%);
-}
-
 .btn{
   background:linear-gradient(160deg,var(--green),var(--green-dark));color:#fff;border:none;border-radius:14px;
   padding:12px 18px;font-size:1.05rem;font-weight:700;font-family:inherit;
@@ -131,7 +125,6 @@ input[type=search]:focus{outline:none;border-color:var(--gold)}
   border:1px solid #e7d9b8;box-shadow:0 2px 14px rgba(120,96,40,.10);
 }
 .ayah-num{color:var(--gold);font-size:1.15rem;padding:0 2px}
-.read-nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
 
 /* ---------- reciters ---------- */
 .hint{color:var(--muted);margin-bottom:12px;font-size:1rem;line-height:1.7}
@@ -245,7 +238,7 @@ input[type=search]:focus{outline:none;border-color:var(--gold)}
 .mark-btn.on{background:var(--gold-soft);border-color:var(--gold);color:var(--green-dark)}
 .page-head{display:flex;justify-content:space-between;align-items:center;font-family:'Amiri',serif;font-weight:700;color:var(--green-dark);font-size:1.05rem;padding:6px 8px;border-bottom:2px solid var(--gold);margin:4px 2px 10px}
 .page-sheet{background:#fdf8ea;border:2px solid var(--gold);outline:1px solid var(--gold-light);outline-offset:3px;border-radius:16px;padding:14px 12px 10px;box-shadow:var(--shadow);margin:0 4px}
-.page-sheet .ayah-text.page-text{border:0;box-shadow:none;background:transparent;padding:6px 4px;line-height:2.25;text-align:justify;text-align-last:center;min-height:50vh}
+.page-sheet .ayah-text.page-text{border:0;box-shadow:none;background:transparent;padding:6px 4px;line-height:2.25;text-align:start;min-height:50vh}
 .surah-banner{display:block;text-align:center;font-family:'Amiri',serif;font-weight:700;font-size:1.5rem;color:var(--green-dark);background:linear-gradient(135deg,var(--green-soft),#f2f9f4);border:2px solid var(--gold);outline:1px solid var(--gold-light);outline-offset:2px;border-radius:12px;padding:6px;margin:10px 2px 8px}
 .basmala-line{display:block;text-align:center;font-family:'Amiri Quran',serif;color:var(--green-dark);font-size:1.25em;margin:4px 0 6px}
 .page-num{text-align:center;color:var(--gold);font-family:'Amiri',serif;font-weight:700;font-size:1.25rem;margin-top:8px;border-top:1px solid var(--gold-light);padding-top:8px}
@@ -257,7 +250,6 @@ body.reading .header-ornament,body.reading .tagline,body.reading .offline-badge{
 .page-sheet .ayah-text.page-text{line-height:2.05;min-height:0}
 
 /* Verse tools and bottom sheets */
-.credit button{margin-inline-start:.6rem;border:none;background:none;color:var(--green);font:inherit;text-decoration:underline;cursor:pointer;padding:5px}
 .study-toolbar{display:flex;align-items:center;gap:6px;margin:2px 0 6px}
 .study-toolbar p{flex:1;font-size:.87rem;color:var(--muted);line-height:1.25}
 .study-toolbar button,.sheet-foot button,.book-chip{border:1px solid #d8e6d9;background:var(--green-soft);color:var(--green-dark);border-radius:12px;padding:8px 10px;font:700 .88rem 'Tajawal',system-ui,sans-serif;min-height:40px;cursor:pointer}
@@ -287,22 +279,21 @@ body.reading .header-ornament,body.reading .tagline,body.reading .offline-badge{
 .study-note .btn{margin-top:9px}
 .sheet-foot{display:flex;justify-content:space-between;gap:10px;background:var(--paper);border-top:1px solid #ecdfbd;padding:9px 15px max(10px,env(safe-area-inset-bottom));flex:none}
 .sheet-foot button:disabled{opacity:.45;cursor:not-allowed}
-.sheet-intro,.about-body{line-height:1.75}
+.sheet-intro{line-height:1.75}
 .sheet-body a{color:var(--green);text-underline-offset:3px}
 .rule-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;margin:12px 0}
 .rule-list li{display:flex;align-items:center;gap:7px;background:#f5f2e8;border-radius:8px;padding:7px 8px;font-size:.86rem;line-height:1.3}
 .rule-list li span{width:12px;height:12px;border-radius:50%;flex:none}
-.about-body ul{padding-inline-start:20px;margin:4px 0 10px}
-.about-body h3{font-size:1.05rem;margin-top:8px;color:var(--green-dark)}
 #tab-mushaf .read-toolbar .btn{padding:8px 10px;font-size:.95rem;min-height:40px}
 
 :root{--nav-height:67px}
 .bottom-nav{min-height:calc(var(--nav-height) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
 .nav-btn{height:64px;justify-content:center;padding:6px 4px;line-height:1.2;gap:4px}
-.credit{bottom:calc(var(--nav-height) + env(safe-area-inset-bottom));padding:3px 6px}
 .player-bar{bottom:calc(108px + env(safe-area-inset-bottom))}
 
-.short-sheet .ayah-text.page-text{text-align:start;text-align-last:auto}
+.verse-end{white-space:nowrap}
+/* Keep the Quran in continuous RTL lines with the font’s natural spaces. */
+.reading .page-text{word-spacing:normal;letter-spacing:normal}
 .short-sheet .page-num{color:#74603b;font-size:1rem}
 .reading .page-text .ayah-num{color:#785c26;white-space:nowrap}
 
@@ -364,21 +355,21 @@ body[data-reader-face=scheherazade] .page-sheet .ayah-text{line-height:1.98}
 .surah-banner-stat{display:grid;place-content:center;min-height:40px;padding:3px 0;font-size:.67rem;line-height:1.08;border:1px solid #795831;border-radius:48%;background:#fff6d7;box-shadow:0 0 0 1px #f1d898}
 .surah-banner-stat b{color:#352413}
 .basmala-line{font-size:1.14em;line-height:1.85;margin:1px 0 4px;color:inherit}
-.reading .page-text .ayah-num{
+.reading .page-text .ayah-num,.seal-sample .ayah-num{
   display:inline-grid;place-items:center;box-sizing:border-box;
   width:2.5em;height:2.55em;padding:.52em .55em;margin-inline:.15em;vertical-align:middle;
   white-space:nowrap;color:#382610;font-weight:700;font-size:clamp(11px,.55em,20px);line-height:1;
   font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums;
   background:url('art/ayah-medallion.svg') center/100% 100% no-repeat;
 }
-.reading .page-text .ayah-num-double{width:2.8em}
-.reading .page-text .ayah-num-wide{width:3.35em}
+.reading .page-text .ayah-num-double,.seal-sample .ayah-num-double{width:2.8em}
+.reading .page-text .ayah-num-wide,.seal-sample .ayah-num-wide{width:3.35em}
 .ayah-num-digit{display:block;font-feature-settings:'tnum';line-height:1;white-space:nowrap}
 
 body[data-reader-face=scheherazade] .page-sheet .ayah-text{line-height:1.86}
 @media(max-width:480px){
   body.reading main{padding-inline:7px}
-  .read-toolbar,.study-toolbar,.page-head,.read-nav{margin-inline:7px}
+  .read-toolbar,.study-toolbar,.page-head{margin-inline:7px}
   .reading .page-sheet{padding-inline:7px}
 }
 
@@ -387,3 +378,125 @@ body[data-reader-face=scheherazade] .page-sheet .ayah-text{line-height:1.86}
 .surah-banner h2{padding:3px 7px;line-height:1.65}
 .surah-banner-stat{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:52px;gap:4px;padding:7px 8px;font-size:.71rem;line-height:1.13;background:#fff7de}
 .surah-banner-stat b{margin:0;font-size:.93rem;line-height:1.04}
+
+/* Original Sakina floral frame: a repeated outline, not a stretched page image. */
+.reading .page-sheet{position:relative;border-radius:7px;outline:none}
+.reading .page-sheet::after{
+  content:'';position:absolute;inset:-5px -6px;pointer-events:none;
+  border:solid transparent;border-width:14px 11px;
+  border-image:url('art/page-frame-sakina.svg') 24 round;
+}
+@media(max-width:339px){
+  .reading .page-sheet::after{border-width:12px 10px}
+}
+
+/* Original foliate end pieces and a paired crest, independent of readable text. */
+.surah-banner{
+  position:relative;margin-block:15px 14px;padding-block:8px;
+  border-color:#ab7e42;outline-color:#d9b877;background:#183954;
+  box-shadow:inset 0 0 0 2px #e9cd89,inset 0 0 0 4px #936053,inset 0 0 0 5px #d5af6d;
+}
+.surah-banner::before,.surah-banner::after{
+  content:'';position:absolute;left:50%;width:74px;height:15px;pointer-events:none;
+  background:url('art/title-crest-sakina.svg') center/contain no-repeat;
+}
+.surah-banner::before{top:-15px;transform:translateX(-50%)}
+.surah-banner::after{bottom:-15px;transform:translateX(-50%) rotate(180deg)}
+.surah-banner h2{position:relative;border-color:#a87e49;border-radius:10px;box-shadow:0 0 0 1px #efd18d,0 0 0 2px #985a4f}
+.surah-banner h2::before,.surah-banner h2::after{
+  content:'';position:absolute;top:50%;width:14px;height:28px;pointer-events:none;
+  background:url('art/title-end-sakina.svg') center/contain no-repeat;
+}
+.surah-banner h2::before{left:-7px;transform:translateY(-50%)}
+.surah-banner h2::after{right:-7px;transform:translateY(-50%) scaleX(-1)}
+.surah-banner-stat{border-color:#a97d40}
+.seal-sample{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px auto 0;font-size:24px}
+body[data-reader-seal=shamsa] :is(.page-text,.seal-sample) .ayah-num{min-width:2.55em;height:2.55em;background-image:url('art/ayah-shamsa-sakina.svg')}
+body[data-reader-seal=shamsa] :is(.page-text,.seal-sample) .ayah-num-double{height:2.8em}
+body[data-reader-seal=shamsa] :is(.page-text,.seal-sample) .ayah-num-wide{height:3.35em}
+
+/* Separate the index/navigation area and Basmala from the first verse line. */
+.reading .page-head{margin-bottom:19px}
+.reading .basmala-line{margin-block-end:17px}
+
+/* Read without chrome; opening the tools does not move the page. */
+.reading-tools-overlay{
+  position:fixed;z-index:40;top:max(8px,env(safe-area-inset-top));
+  inset-inline:8px;width:auto;max-width:535px;margin-inline:auto;padding:8px;
+  border:1px solid #c8a759;border-radius:14px;background:#fff8e7;box-shadow:0 9px 24px #142b3c40;
+}
+.reading-tools-overlay :is(.read-toolbar,.study-toolbar){margin:0 0 5px;gap:5px;justify-content:space-between}
+#tab-mushaf .reading-tools-overlay .read-toolbar .btn{padding-inline:7px;font-size:.83rem;min-width:0}
+#hideReaderTools{font-size:1.18rem!important}
+.reading-tools-overlay .study-toolbar{justify-content:center}
+.reading-tools-overlay #verseColorHint{text-align:center;font-size:.79rem;color:var(--muted);margin:0}
+.reader-tools-key:not(:focus-visible){position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.reader-tools-key:focus-visible{position:fixed;top:max(8px,env(safe-area-inset-top));inset-inline-start:12px;z-index:42}
+/* Keep calligraphic overhang and Uthmani marks away from the floral border. */
+.reading .page-sheet{padding-inline:13px}
+@media(max-width:339px){.reading .page-sheet{padding-inline:11px}}
+
+/* Keep the reader and the index in the same navy, parchment and gold family. */
+:root{
+  --mushaf-navy:#173650;--mushaf-bronze:#a77c47;--mushaf-gold:#d1a65d;
+  --mushaf-gold-light:#e6c57f;--mushaf-parchment:#fff1cd;--mushaf-shade:#f6eedb;
+}
+body:has(#tab-mushaf.active) .app-header{background:radial-gradient(ellipse at 20% 0%,#ffffff20,transparent 46%),var(--mushaf-navy);border-bottom-color:var(--mushaf-gold)}
+body:has(#tab-mushaf.active) .bottom-nav{background:var(--mushaf-navy);border-top-color:var(--mushaf-gold)}
+body:has(#tab-mushaf.active) .nav-btn:not(.active){color:#e1d5bb}
+#surahListView .seg{background:var(--mushaf-shade);box-shadow:inset 0 0 0 1px var(--mushaf-gold-light)}
+#surahListView .seg-btn{color:var(--mushaf-navy)}
+#surahListView .seg-btn.active,.page-index-head{background:var(--mushaf-navy);color:#fff}
+#surahListView .surah-item,#surahListView .jump-row input{border-color:var(--mushaf-gold-light)}
+#surahListView .surah-num{color:var(--mushaf-navy);background:url('art/ayah-medallion.svg') center/46px 46px no-repeat}
+#surahListView .surah-num::before{content:none}
+#surahListView .surah-name,.page-index-name,.page-index-order,.page-index-number{color:var(--mushaf-navy)}
+.page-index-head{border:1px solid var(--mushaf-gold);border-bottom:0}
+.page-index-list,.page-index-row,.page-index-number{border-color:var(--mushaf-gold-light)}
+.page-index-number,.page-index-row:hover,.page-index-row:focus-visible{background:var(--mushaf-shade)}
+.page-index-row:focus-visible{outline-color:var(--mushaf-navy)}
+.page-head{color:var(--mushaf-navy);border-color:var(--mushaf-gold)}
+.reading .page-sheet{border-color:var(--mushaf-gold);touch-action:pan-y pinch-zoom}
+.surah-banner{background:var(--mushaf-navy);border-color:var(--mushaf-bronze);outline-color:var(--mushaf-gold);box-shadow:inset 0 0 0 2px var(--mushaf-gold-light),inset 0 0 0 4px var(--mushaf-bronze),inset 0 0 0 5px var(--mushaf-gold)}
+.surah-banner h2{color:var(--mushaf-navy);border-color:var(--mushaf-bronze);box-shadow:0 0 0 1px var(--mushaf-gold-light),0 0 0 2px var(--mushaf-bronze);padding-inline:10px}
+.surah-banner-stat{color:var(--mushaf-navy);background:var(--mushaf-parchment);border-color:var(--mushaf-bronze)}
+.reading-tools-overlay{border-color:var(--mushaf-gold)}
+.reader-turn-hint{margin:1px 0 3px;text-align:center;color:var(--mushaf-navy);font-size:.78rem}
+
+/* Use a genuine blank margin and allow room for marks hanging over the advance. */
+.reading .page-sheet{padding:18px clamp(27px,7.8vw,37px) 16px}
+.reading .page-sheet .page-text{padding:1px 0 6px;line-height:2.02}
+body[data-reader-face=scheherazade] .reading .page-sheet .page-text{line-height:1.95}
+.surah-banner{margin:16px -5px 16px;grid-template-columns:54px minmax(0,1fr) 54px}
+.surah-banner-stat{padding-inline:5px}
+.reading .basmala-line{margin-block-end:20px}
+@media(max-width:339px){
+  .surah-banner{grid-template-columns:49px minmax(0,1fr) 49px}
+  .surah-banner h2{font-size:1.32rem}
+}
+
+/* Attribution belongs to About, not over the content on every page. */
+body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+body:has(#playerBar:not(.hidden)){padding-bottom:calc(165px + env(safe-area-inset-bottom))}
+.player-bar{bottom:calc(var(--nav-height) + 8px + env(safe-area-inset-bottom))}
+.nav-btn{min-width:0;padding-inline:3px;font-size:clamp(.77rem,3.65vw,1rem);white-space:nowrap}
+body:has(#tab-about.active) :is(.app-header,.bottom-nav){background:var(--mushaf-navy);border-color:var(--mushaf-gold)}
+body:has(#tab-about.active) .nav-btn:not(.active){color:#e1d5bb}
+.about-page{max-width:570px;margin-inline:auto;line-height:1.7}
+.about-hero{background:var(--mushaf-navy);color:#fffdf6;border:1px solid var(--mushaf-gold);border-radius:18px;padding:18px 18px 20px;text-align:center}
+.about-hero h2{font:400 1.9rem/1.55 'Amiri Quran',serif;margin-block:3px 5px}
+.about-kicker{color:var(--mushaf-gold-light);font-size:.79rem}
+.about-credit{margin-block:10px;padding:12px 10px;border:1px solid var(--mushaf-gold-light);border-radius:14px;background:var(--mushaf-shade);color:var(--mushaf-navy);text-align:center}
+.about-credit-ar{font-size:1.04rem;font-weight:800}
+.about-credit [lang=en]{font:500 .82rem/1.55 system-ui,sans-serif;margin-top:4px}
+.about-card{background:var(--paper);border:1px solid var(--mushaf-gold-light);border-radius:14px;padding:11px 14px;margin-block:10px;font-size:.91rem}
+.about-card h3,.about-card summary{color:var(--mushaf-navy);font-weight:800;font-size:1rem}
+.about-sources summary{cursor:pointer}
+.about-sources ul{padding-inline-start:18px;margin-block:8px 0}
+.about-sources a{color:var(--mushaf-navy);text-underline-offset:2px}
+#surahListView .jump-row .btn{background:var(--mushaf-navy)}
+#surahListView .continue-card{border-color:var(--mushaf-gold)}
+#surahListView .cc-surah{color:var(--mushaf-navy)}
+body:has(#tab-about.active) .app-header{padding:8px 0 10px}
+body:has(#tab-about.active) .app-header h1.wordmark{font-size:1.9rem}
+body:has(#tab-about.active) .app-header :is(.header-ornament,.tagline,.offline-badge){display:none}

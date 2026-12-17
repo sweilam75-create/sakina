@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 25">
+  <title>Original Sakina title crest</title>
+  <path d="M1 24C7 17 14 21 22 16Q30 9 42 13Q51 12 60 1Q69 12 78 13Q90 9 98 16C106 21 113 17 119 24Z" fill="#173650" stroke="#d1a65d" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M20 22Q30 14 41 18Q51 21 60 12Q69 21 79 18Q90 14 100 22" fill="none" stroke="#d1a65d" stroke-width="1.2"/>
+  <g id="leaf" fill="#78aca4" stroke="#efdaa5" stroke-width=".8"><path d="M44 19Q35 20 32 12Q42 12 44 19Z"/><path d="M34 20Q28 16 22 20Q27 25 34 20Z"/></g>
+  <use xlink:href="#leaf" transform="translate(120 0) scale(-1 1)"/>
+  <path d="M60 21Q51 17 56 11L60 7 64 11Q69 17 60 21Z" fill="#efdaa5" stroke="#79572f" stroke-width=".9"/>
+  <path d="M60 18Q53 14 53 18Q54 22 60 21Q66 22 67 18Q67 14 60 18Z" fill="#78aca4" stroke="#e6c57f" stroke-width=".8"/>
+  <circle cx="60" cy="18" r="1.8" fill="#a77c47"/>
+</svg>

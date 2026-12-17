@@ -1,8 +1,8 @@
-const SHELL='sakina-shell-v18';
+const SHELL='sakina-shell-v25';
 const FONTS='sakina-fonts-v1';
 const AUDIO='tilawa-audio-v1';
 const PRECACHE=[
-  './','index.html','art/ayah-medallion.svg','fonts/AmiriQuran-Regular.ttf','fonts/ScheherazadeNew-Regular.ttf','fonts/ScheherazadeNew-Medium.ttf','styles.css','app.js','study.js','manifest.webmanifest',
+  './','index.html','art/ayah-medallion.svg','art/page-frame-sakina.svg','art/title-crest-sakina.svg','art/title-end-sakina.svg','art/ayah-shamsa-sakina.svg','fonts/AmiriQuran-Regular.ttf','fonts/ScheherazadeNew-Regular.ttf','fonts/ScheherazadeNew-Medium.ttf','fonts/AmiriQuran-OFL.txt','fonts/ScheherazadeNew-OFL.txt','styles.css','app.js','study.js','manifest.webmanifest',
   'data/quran.json','data/reciters.json','data/adhkar.json','data/pages.json','data/tajweed.json','data/tafsir/moyassar.json','data/tafsir/saadi.json',
   'icons/icon-192.png','icons/icon-512.png','icons/maskable-192.png','icons/maskable-512.png','icons/apple-touch-icon.png','icons/favicon-32.png','icons/favicon-64.png'
 ];

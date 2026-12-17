@@ -18,18 +18,26 @@ const tafsirCache='sakina-tafsir-downloads-v1';
 const bookUrl=book=>new URL(`data/tafsir/${book[0]}.json${book[2]?'.gz':''}`,document.baseURI).href;
 const escText=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const arabicDecimal=n=>n.toLocaleString('ar-EG',{minimumFractionDigits:1,maximumFractionDigits:1});
-// Exact independent spellings only, as in the reference image. Reuse the
-// original token (including all attached marks) rather than its matching key.
+// Apply a colour class to the original token (including all attached marks).
 const readerWordSet=new Set(['الله','إله','رب']);
-function readerWordMarkup(text){
+const readerSuffixedDivine=/^(?:رب|إله)(?:[يى]|نا|ك|كما|كم|كن|ه|ها|هما|هم|هن)$/u;
+// These are references to a person, an idol or desire, not the divine name.
+// Leave the ambiguous second occurrence in Yusuf 12:42 uncoloured too.
+const readerSuffixExceptions=new Map([
+  ['12:41',new Set(['ربه'])],['12:42',new Set(['ربك','ربه'])],['12:50',new Set(['ربك'])],
+  ['20:88',new Set(['إلهكم'])],['20:97',new Set(['إلهك'])],['25:43',new Set(['إلهه'])],
+  ['45:23',new Set(['إلهه'])],['79:24',new Set(['ربكم'])]
+]);
+function readerWordMarkup(text,s,a){
+  const exceptions=s&&a?readerSuffixExceptions.get(`${s}:${a}`):null;
   return text.split(/(\s+)/).map(token=>{
     const key=token.replace(/[\p{M}ـۥۦ]/gu,'').replace(/ٱ/g,'ا');
-    return readerWordSet.has(key)?`<span class="reader-word-accent">${escText(token)}</span>`:escText(token);
+    return (readerWordSet.has(key)||readerSuffixedDivine.test(key)&&!exceptions?.has(key))?`<span class="reader-word-accent">${escText(token)}</span>`:escText(token);
   }).join('');
 }
 const tajTag=/\[([hslnpmqocfwiaudbg])(?::\d+)?\[|\]/g;
 function verseMarkup(s,a,plain){
-  if(!tajOn)return readerWordMarkup(plain);
+  if(!tajOn)return readerWordMarkup(plain,s,a);
   const marked=tajData?.[s-1]?.[a-1];
   // Preserve the separately sourced, optional Tajweed edition as before.
   if(!marked)return escText(plain);
@@ -60,9 +68,9 @@ async function updateTajweed(){
     finally{btn.removeAttribute('aria-busy');}
   }
   btn.setAttribute('aria-pressed',String(tajOn));
-  $('#verseColorHint').textContent=tajOn?'عرض نسخة التجويد بدل التمييز الأحمر':'اضغط آية لقراءة تفسيرها';
+  updateReaderToolsHint();
   if(!$('#readView').classList.contains('hidden')){
-    $('#ayahText').innerHTML=renderCurrentReading().html;
+    installReadingMarkup($('#ayahText'),renderCurrentReading().html);
     markSelected();
   }
 }
@@ -165,7 +173,10 @@ function bindStudy(){
     focusVerse=target;
     dialog.showModal();selectVerse(+target.dataset.s,+target.dataset.a);
   }
-  verses.addEventListener('click',open);
+  verses.addEventListener('click',e=>{
+    if(!state.pickVerse||Date.now()<(state.ignoreVerseUntil||0)||!e.target.closest('.verse-tap')||!window.getSelection()?.isCollapsed)return;
+    e.stopPropagation();setReaderTools(false);open(e);
+  });
   verses.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(e);}});
   for(const [id,name] of BOOKS){
     const b=document.createElement('button');b.className='book-chip';b.dataset.book=id;b.textContent=name;
@@ -174,7 +185,7 @@ function bindStudy(){
   $('#studyPrev').onclick=()=>moveVerse(-1);$('#studyNext').onclick=()=>moveVerse(1);
   dialog.addEventListener('close',()=>{
     selected=null;showSeq++;markSelected();
-    (focusVerse?.isConnected?focusVerse:$('#backToList')).focus({preventScroll:true});
+    (focusVerse?.isConnected?focusVerse:$('#readerToolsKey')).focus({preventScroll:true});
   });
   for(const dlg of document.querySelectorAll('.study-dialog')){
     dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
@@ -187,7 +198,6 @@ function bindStudy(){
   $('#tajToggle').setAttribute('aria-pressed',String(tajOn));
   $('#tajToggle').onclick=()=>{tajOn=!tajOn;localStorage.setItem('tajOn',tajOn?'1':'0');updateTajweed();};
   $('#tajKey').onclick=()=>$('#tajDialog').showModal();
-  $('#aboutBtn').onclick=()=>$('#aboutDialog').showModal();
   for(const dlg of document.querySelectorAll('.study-dialog'))new MutationObserver(()=>{if(dlg.open)document.body.classList.add('sheet-open');}).observe(dlg,{attributes:true,attributeFilter:['open']});
   if(tajOn)updateTajweed();
 }
