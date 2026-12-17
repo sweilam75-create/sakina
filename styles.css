@@ -530,3 +530,20 @@ body:has(#tab-about.active) .app-header :is(.header-ornament,.tagline,.offline-b
 
 .print-auto-status{display:flex;align-items:center;justify-content:center;gap:8px;margin:5px 4px;padding:4px 8px;font-size:.75rem;color:#355164;text-align:center;line-height:1.45}
 .print-auto-status .btn{font-size:.74rem;padding:3px 8px;min-height:30px;white-space:nowrap}
+
+.print-study-actions,.preview-tabs{display:flex;gap:7px;margin:4px 0}
+.print-study-actions>*{flex:1}
+.print-study-actions [aria-pressed=true],.preview-tabs [aria-pressed=true]{background:#173650;color:#fff}
+.preview-tabs button{border:1px solid #d1a65d;background:#fbf1d9;color:#173650;padding:8px;border-radius:9px;font:inherit;font-size:.85rem}
+.preview-study #previewVerse{font-family:'Amiri Quran',serif;color:#173650;font-size:1.25rem;line-height:2.2}
+.preview-study #previewExplanation{white-space:pre-line;line-height:1.95;margin-top:8px}
+.preview-word-query{width:100%;padding:10px;border:1px solid #be9c49;background:#fffdf6;border-radius:9px;font:inherit}
+.preview-word-hit{border-bottom:1px solid #e2d5b0;padding:9px 2px;line-height:1.55}
+.preview-word-hit small{color:#546567;display:block;margin-top:2px}
+.print-study-pick #printSheet{outline:2px solid #2f7b60;outline-offset:-2px}
+
+.preview-tabs{flex-wrap:wrap}
+.preview-tabs button{min-height:43px}
+.study-source-link{color:inherit;text-underline-offset:3px}
+#studyPackProgress{width:100%;accent-color:var(--accent,#245745)}
+#studyPackDialog .print-save-actions{margin-top:10px}

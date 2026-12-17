@@ -51,6 +51,7 @@
     if(zoom===1)$('#printZoomViewport').scrollLeft=0;
   }
   function clearImage(){
+    window.printStudyClear?.();
     $('#printArtwork').classList.add('hidden');
     $('#printArtwork').removeAttribute('src');
     if(blobUrl)URL.revokeObjectURL(blobUrl);
@@ -58,7 +59,7 @@
   }
   async function showPage(p,{reset=true}={}){
     if(!Number.isInteger(p)||p<1||p>604)return;
-    if(reset){setZoom(1);setTools(false);window.scrollTo({top:0,behavior:'instant'});}
+    if(reset){window.printStudyReset?.();setZoom(1);setTools(false);window.scrollTo({top:0,behavior:'instant'});}
     const id=++renderId;activeLoad?.abort();activeLoad=new AbortController();const signal=activeLoad.signal;
     page=p;updatePrintMark(p);try{localStorage.setItem(LAST,String(p));}catch(e){}
     $('#printPageLabel').textContent=`الصفحة ${AR(p)}`;$('#printPageNum').textContent=`﴿ ${AR(p)} ﴾`;
@@ -69,9 +70,12 @@
       const verified=await readPage(p,signal);
       if(id!==renderId)return;
       blobUrl=URL.createObjectURL(verified.svg);
+      const source=window.printStudyMap?new TextDecoder().decode(await verified.svg.arrayBuffer()):'';
+      if(id!==renderId)return;
       const art=$('#printArtwork');art.alt=`الصفحة ${AR(p)} من مصحف المدينة النبوية برواية حفص عن عاصم`;art.src=blobUrl;
       await art.decode();
       if(id!==renderId)return;
+      if(source)window.printStudyMap(source);
       currentPageBytes=verified.bytes;
       art.classList.remove('hidden');status.classList.add('hidden');
     }catch(e){
@@ -105,7 +109,7 @@
     document.body.classList.add('reading');showPage(p);$('#printSheet').focus({preventScroll:true});
   }
   function leave(saved=false){
-    setTools(false);++renderId;activeLoad?.abort();clearImage();$('#printView').classList.add('hidden');
+    window.printStudyReset?.();setTools(false);++renderId;activeLoad?.abort();clearImage();$('#printView').classList.add('hidden');
     $('#surahListView').classList.remove('hidden');document.body.classList.remove('reading');if(PRINT_STARTS.length)renderMarks();
     if(saved)$('#surahListView [data-seg="segSaved"]').click();
     else if($('#surahListView [data-seg="segSaved"]').classList.contains('active'))window.renderSavedPages();
@@ -255,7 +259,7 @@
     conn?.addEventListener?.('change',()=>automatic());
     const step=d=>{if(page+d>=1&&page+d<=604)showPage(page+d);};
     let start, ignoreClick=0;
-    sheet.onclick=e=>{if(Date.now()>=ignoreClick&&!e.target.closest('button'))toggle();};
+    sheet.onclick=e=>{if(Date.now()>=ignoreClick&&!e.target.closest('button')&&!window.printStudySelect?.(e.clientX,e.clientY))toggle();};
     sheet.addEventListener('touchstart',e=>{
       const t=e.touches[0];start=e.touches.length===1?{id:t.identifier,x:t.clientX,y:t.clientY,at:performance.now(),drift:0}:null;
     },{passive:true});
@@ -269,7 +273,7 @@
       const t=Array.from(e.changedTouches).find(t=>t.identifier===origin.id);if(!t)return;
       const dx=t.clientX-origin.x,dy=t.clientY-origin.y,travel=Math.max(origin.drift,Math.hypot(dx,dy));
       if(travel<=9&&performance.now()-origin.at<=350&&e.cancelable&&!e.target.closest('button')){
-        e.preventDefault();ignoreClick=Date.now()+350;toggle();return;
+        e.preventDefault();ignoreClick=Date.now()+350;if(!window.printStudySelect?.(t.clientX,t.clientY))toggle();return;
       }
       if(zoom>1||scale()>1.02||Math.abs(dx)<54||Math.abs(dx)<Math.abs(dy)*1.55)return;
       if(e.cancelable)e.preventDefault();ignoreClick=Date.now()+350;step(dx>0?1:-1);

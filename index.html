@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=31">
+<link rel="stylesheet" href="styles.css?v=32">
 </head>
 <body>
 
@@ -49,6 +49,7 @@
       </div>
       <button id="indexPrintDownloads" class="btn ghost" type="button" aria-haspopup="dialog">تنزيل المصحف دون إنترنت</button>
       <button id="openPrintIndex" class="print-entry" type="button"><span aria-hidden="true">❖</span><span><strong>متابعة قراءة المصحف</strong><small>مصحف المدينة النبوية</small></span><span aria-hidden="true">‹</span></button>
+      <button id="indexWords" class="btn ghost" type="button">معاني كلمات القرآن</button>
       <div class="jump-row">
         <input id="pageJump" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="رقم الصفحة" placeholder="رقم الصفحة (١–٦٠٤)">
         <button id="pageJumpBtn" class="btn">اذهب</button>
@@ -91,6 +92,7 @@
           <button id="printZoomReset" class="btn ghost" type="button">ملء العرض</button>
           <button id="printZoomOut" class="btn ghost" type="button" aria-label="تصغير الصفحة">−</button>
         </div>
+        <div class="print-study-actions"><button id="printStudyPick" class="btn ghost" type="button" aria-pressed="false">تفسير آية باللمس</button><button id="printStudyList" class="btn ghost" type="button">قائمة الآيات</button><button id="printWords" class="btn ghost" type="button">معاني الكلمات</button></div>
         <p id="printGestureHint">اسحب للتقليب، وكبّر بإصبعين. المس الصفحة لإخفاء الأدوات.</p>
       </div>
       <div class="page-head print-head"><span>مصحف المدينة</span><strong id="printPageLabel" aria-live="polite"></strong><span>رواية حفص</span></div>
@@ -163,7 +165,8 @@
     </div>
     <section class="about-card" aria-labelledby="aboutOffline">
       <h3 id="aboutOffline">دون إنترنت</h3>
-      <p>يُنزَّل المصحف كاملًا تلقائيًا عند فتح التطبيق وهو متصل، ويفضّل استخدام الواي فاي (حوالي ٩٧ ميجابايت). عند اكتمال التنزيل تقرأ كل الصفحات دون إنترنت. تتاح الأذكار بعد تجهيز التطبيق، وللاستماع دون إنترنت نزّل التلاوات التي تريدها.</p>
+      <p>يُنزَّل المصحف كاملًا تلقائيًا عند فتح التطبيق وهو متصل، ويفضّل استخدام الواي فاي (حوالي ٩٧ ميجابايت). عند اكتمال التنزيل تقرأ كل الصفحات دون إنترنت. تتاح الأذكار بعد تجهيز التطبيق، وللاستماع دون إنترنت نزّل التلاوات التي تريدها. يمكن تنزيل حزمة الدراسة بشكل منفصل.</p>
+      <button type="button" class="btn ghost" id="aboutStudyPack">تنزيل التفسير ومعاني الكلمات</button>
     </section>
     <details class="about-card about-sources">
       <summary>المصادر والتراخيص</summary>
@@ -171,6 +174,8 @@
       <li>بيانات فهرس السور والآيات: <a href="https://tanzil.net">مشروع تنزيل (Tanzil)</a>، <a href="https://tanzil.net/docs/text_license">CC BY 3.0</a>.</li>
       <li>خط عنوان التطبيق: <a href="fonts/AmiriQuran-OFL.txt">أميري قرآن، SIL OFL 1.1</a>.</li>
       <li>المصحف: <a href="https://qurancomplex.gov.sa/mushaf-printing">مصحف المدينة النبوية، مجمع الملك فهد لطباعة المصحف الشريف</a>، رواية حفص عن عاصم. الخط لعثمان طه، والصفحات المتجهية من <a href="https://quran.ws/blocks/quran-svg/">Quran.ws</a>.</li>
+      <li>التفاسير الخمسة: <a href="https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data">مركز تفسير للدراسات القرآنية</a>، <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. حُوّلت إلى نص وعُبئت بحسب السورة دون إضافة تفسير.</li>
+      <li>أسباب النزول للواحدي وغريب القرآن لابن الهائم: <a href="https://quranpedia.net">الموسوعة القرآنية</a>، نسخة 2026-12-16. <a href="https://quranpedia.net/dumps/LICENSE.md">رخصة البيانات</a>.</li>
       <li>التلاوات: <a href="https://mp3quran.net/ar">المكتبة الصوتية للقرآن الكريم</a>.</li>
     </ul>
     </details>
@@ -189,6 +194,7 @@
   <header class="sheet-head"><span class="sheet-handle" aria-hidden="true"></span><div class="sheet-title-row"><h2 id="printDownloadTitle">تنزيل المصحف المطبوع</h2><button class="close-sheet" type="button" aria-label="إغلاق" autofocus>×</button></div></header>
   <div class="sheet-body">
     <p>يتنزّل المصحف كاملًا للقراءة دون إنترنت. يمكنك إيقاف التنزيل أو متابعته هنا. هذا لا يؤثر على التلاوات المحفوظة.</p>
+    <button id="openStudyPack" class="btn ghost" type="button">تنزيل التفسير ومعاني الكلمات</button>
     <button id="printSavedList" class="btn ghost" type="button">عرض الصفحات المحفوظة</button>
     <button id="printSavePage" class="btn" type="button">تنزيل هذه الصفحة</button>
     <p id="printPackSize" class="hint"></p>
@@ -198,9 +204,34 @@
   </div>
 </dialog>
 
+<dialog id="printStudyPicker" class="study-dialog preview-study" aria-labelledby="printStudyPickerTitle">
+  <header class="sheet-head"><span class="sheet-handle" aria-hidden="true"></span><div class="sheet-title-row"><h2 id="printStudyPickerTitle">اختر آية من هذه الصفحة</h2><button class="close-sheet" aria-label="إغلاق" type="button">×</button></div></header>
+  <div class="sheet-body" id="printStudyVerseChoices"></div>
+</dialog>
+<dialog id="printStudyDialog" class="study-dialog preview-study" aria-labelledby="printStudyTitle">
+  <header class="sheet-head"><span class="sheet-handle" aria-hidden="true"></span><div class="sheet-title-row"><div><p class="sheet-eyebrow" id="previewVerseRef"></p><h2 id="printStudyTitle">تفسير الآية</h2></div><button class="close-sheet" aria-label="إغلاق" type="button">×</button></div></header>
+  <div class="sheet-body">
+    <p id="previewVerse" class="study-verse"></p>
+    <div class="preview-tabs" id="previewBooks" role="group" aria-label="خيارات التفسير"><button type="button" data-book="m">الميسّر</button><button type="button" data-book="k">ابن كثير</button><button type="button" data-book="t">الطبري</button><button type="button" data-book="b">البغوي</button><button type="button" data-book="s">السعدي</button><button type="button" data-book="asbab" id="previewAsbab" class="hidden">أسباب النزول</button></div>
+    <div id="previewExplanation" class="study-text" aria-live="polite"></div>
+    <p id="previewStudyCredit" class="hint"></p>
+  </div>
+</dialog>
+<dialog id="printWordsDialog" class="study-dialog preview-study" aria-labelledby="printWordsTitle">
+  <header class="sheet-head"><span class="sheet-handle" aria-hidden="true"></span><div class="sheet-title-row"><h2 id="printWordsTitle">معاني كلمات القرآن</h2><button class="close-sheet" aria-label="إغلاق" type="button">×</button></div></header>
+  <div class="sheet-body"><input id="previewWordQuery" class="preview-word-query" aria-label="ابحث عن كلمة" placeholder="اكتب كلمة، مثل: الصراط" type="search" autocomplete="off"><div id="previewWordsResults" aria-live="polite"></div><p class="hint">من «التبيان في تفسير غريب القرآن» لابن الهائم، عبر الموسوعة القرآنية. يعرض المعاني التي وردت في الكتاب، وليس معجمًا لكل الكلمات.</p></div>
+</dialog>
+<dialog id="studyPackDialog" class="study-dialog" aria-labelledby="studyPackTitle">
+  <header class="sheet-head"><div class="sheet-title-row"><h2 id="studyPackTitle">حزمة الدراسة دون إنترنت</h2><button class="close-sheet" type="button" aria-label="إغلاق">×</button></div></header>
+  <div class="sheet-body"><p>تشمل التفاسير الخمسة وأسباب النزول ومعاني الكلمات. لا يؤثر تنزيلها في المصحف أو التلاوات.</p><p id="studyPackStatus" role="status"></p>
+    <progress id="studyPackProgress" max="115" value="0" aria-label="تقدم تنزيل حزمة الدراسة"></progress>
+    <div class="print-save-actions"><button id="studyPackStart" class="btn" type="button">تنزيل الحزمة</button><button id="studyPackStop" class="btn ghost hidden" type="button">إيقاف التنزيل</button></div>
+  </div>
+</dialog>
 <div id="toast" class="toast hidden"></div>
 
-<script src="app.js?v=31" defer></script>
-<script src="print-view.js?v=31" defer></script>
+<script src="app.js?v=32" defer></script>
+<script src="print-view.js?v=32" defer></script>
+<script src="printed-study.js?v=32" defer></script>
 </body>
 </html>
