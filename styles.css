@@ -500,3 +500,27 @@ body:has(#tab-about.active) .nav-btn:not(.active){color:#e1d5bb}
 body:has(#tab-about.active) .app-header{padding:8px 0 10px}
 body:has(#tab-about.active) .app-header h1.wordmark{font-size:1.9rem}
 body:has(#tab-about.active) .app-header :is(.header-ornament,.tagline,.offline-badge){display:none}
+
+/* Printed Madina plates are a separate view; flexible Quran text is unchanged. */
+.print-entry{display:grid;grid-template-columns:26px minmax(0,1fr) 18px;gap:8px;align-items:center;width:100%;padding:8px 13px;margin:0 0 10px;text-align:start;border:1px solid var(--mushaf-gold);border-radius:14px;background:var(--mushaf-navy);color:#fff9e7;font:inherit;cursor:pointer}
+.print-entry strong,.print-entry small{display:block;line-height:1.45}
+.print-entry small,.print-entry>span:first-child{color:var(--mushaf-gold-light)}
+.print-switch{display:block;margin:1px auto 5px;padding:7px 10px;font-size:.84rem}
+.print-head{gap:6px;font-size:clamp(.81rem,4.15vw,1.05rem)}
+.reading .print-sheet{padding:14px 12px 13px;min-height:104px}
+.print-sheet .print-artwork{display:block;width:calc(var(--print-zoom,1)*100%);max-width:none;height:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.print-zoom-viewport{overflow-x:auto;direction:rtl}
+.reading .print-sheet.is-zoomed{touch-action:pan-x pan-y pinch-zoom}
+.print-tools .print-tools-grid{display:grid;grid-template-columns:minmax(90px,1.25fr) auto auto;gap:6px;margin-bottom:5px}
+.print-tools .print-zoom-actions{grid-template-columns:1fr auto 1fr}
+.print-tools .btn{min-height:39px;padding:7px 8px;color:var(--mushaf-navy);background:var(--mushaf-shade);font-size:.8rem}
+.print-tools .btn:disabled{opacity:.55;cursor:not-allowed}
+.print-tools p,.print-access-note{text-align:center;color:#4a554e;font-size:.78rem;line-height:1.55}
+.print-access-note{margin:12px 10px 0}
+.print-field{display:flex;align-items:center;justify-content:space-between;gap:2px;padding:4px 5px;border-radius:10px;background:var(--mushaf-shade);font-size:.76rem;color:var(--mushaf-navy)}
+.print-field input{min-width:0;width:3.2em;text-align:center;font:inherit;border:1px solid var(--mushaf-gold);border-radius:5px;background:var(--paper);padding:4px 1px}
+.print-status{text-align:center;padding:22px 5px;color:var(--mushaf-navy);font-size:.9rem}
+.print-retry{display:block;margin:0 auto 8px}
+.print-download-dialog .sheet-body{display:grid;gap:10px;line-height:1.65}
+.print-download-dialog progress{width:100%;accent-color:var(--mushaf-navy)}
+.print-save-actions{display:flex;flex-wrap:wrap;gap:8px}

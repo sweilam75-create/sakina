@@ -44,6 +44,7 @@
         <button id="offlineCardBtn" class="btn ghost hidden">إعادة التجهيز</button>
       </div>
       <div id="continueWrap"></div>
+      <button id="openPrintIndex" class="print-entry" type="button"><span aria-hidden="true">❖</span><span><strong>عرض المصحف المطبوع</strong><small>صفحات مصحف المدينة النبوية</small></span><span aria-hidden="true">‹</span></button>
       <div class="jump-row">
         <input id="pageJump" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="رقم الصفحة" placeholder="رقم الصفحة (١–٦٠٤)">
         <button id="pageJumpBtn" class="btn">اذهب</button>
@@ -76,6 +77,7 @@
           <button id="hideReaderTools" class="btn ghost" type="button" aria-label="إخفاء أدوات القراءة">×</button>
         </div>
         <div class="study-toolbar"><button id="pickVerse" type="button" aria-pressed="false">تفسير آية</button><button id="tajToggle" type="button" aria-pressed="false">ألوان التجويد</button><button id="tajKey" type="button" aria-label="مفتاح ألوان التجويد">؟</button></div>
+        <button id="openPrintReader" class="print-switch btn ghost" type="button">عرض المصحف المطبوع</button>
         <p class="reader-turn-hint">التقليب بالسحب أو بسهمَي لوحة المفاتيح</p>
         <p id="verseColorHint" aria-live="polite">المس الصفحة لإخفاء الأدوات</p>
       </div>
@@ -85,6 +87,35 @@
         <div id="pageNum" class="page-num"></div>
       </div>
     </div>
+    <section id="printView" class="hidden" aria-label="عرض المصحف المطبوع">
+      <button id="printToolsKey" class="reader-tools-key btn ghost" type="button" aria-controls="printTools" aria-expanded="false">أدوات المصحف المطبوع</button>
+      <div id="printTools" class="reading-tools-overlay print-tools hidden" aria-label="أدوات المصحف المطبوع">
+        <div class="read-toolbar">
+          <button id="printIndex" class="btn ghost" type="button">‹ الفهرس</button>
+          <button id="printFlexible" class="btn ghost" type="button">القراءة بخط قابل للتكبير</button>
+          <button id="printCloseTools" class="btn ghost" type="button" aria-label="إخفاء أدوات المصحف المطبوع">×</button>
+        </div>
+        <div class="print-tools-grid">
+          <label class="print-field"><span>الصفحة</span><input id="printJump" type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="رقم الصفحة المطبوعة"></label>
+          <button id="printGo" class="btn ghost" type="button">اذهب</button>
+          <button id="printDownloads" class="btn ghost" type="button" aria-haspopup="dialog">التحميلات</button>
+        </div>
+        <div class="print-tools-grid print-zoom-actions" role="group" aria-label="تكبير الصفحة">
+          <button id="printZoomIn" class="btn ghost" type="button" aria-label="تكبير الصفحة">＋</button>
+          <button id="printZoomReset" class="btn ghost" type="button">ملء العرض</button>
+          <button id="printZoomOut" class="btn ghost" type="button" aria-label="تصغير الصفحة">−</button>
+        </div>
+        <p id="printGestureHint">اسحب للتقليب، وكبّر بإصبعين. المس الصفحة لإخفاء الأدوات.</p>
+      </div>
+      <div class="page-head print-head"><span>مصحف المدينة</span><strong id="printPageLabel" aria-live="polite"></strong><span>رواية حفص</span></div>
+      <div id="printSheet" class="page-sheet print-sheet" tabindex="-1" role="region" aria-label="الصفحة المطبوعة" aria-keyshortcuts="ArrowRight ArrowLeft">
+        <div id="printStatus" class="print-status" role="status">جارٍ فتح الصفحة…</div>
+        <div id="printZoomViewport" class="print-zoom-viewport"><img id="printArtwork" class="print-artwork hidden" draggable="false" alt=""></div>
+        <button id="printRetry" class="btn ghost print-retry hidden" type="button">إعادة المحاولة</button>
+        <p id="printPageNum" class="page-num"></p>
+      </div>
+      <p class="print-access-note">المس الصفحة لخيارات العرض. للتفسير وألوان التجويد اختر القراءة بخط قابل للتكبير.</p>
+    </section>
   </section>
 
   <!-- ====== التلاوات ====== -->
@@ -154,6 +185,7 @@
       <li>التفاسير الخمسة: <a href="https://tafsir.net">مركز تفسير للدراسات القرآنية</a>، من <a href="https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data">قاعدة بيانات Tafsir MCP</a>، بترخيص <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. عُدّل تنسيق العرض.</li>
       <li>نسخة التجويد الملونة: <a href="https://alquran.cloud/tajweed-guide">AlQuran Cloud</a>، مع ألوان معدّلة لوضوح القراءة.</li>
       <li>خطوط القراءة: أميري قرآن وشهرزاد الجديد، بترخيص <a href="fonts/ScheherazadeNew-OFL.txt">SIL OFL 1.1</a>. <a href="fonts/AmiriQuran-OFL.txt">ترخيص أميري قرآن</a>.</li>
+      <li>العرض المطبوع: <a href="https://qurancomplex.gov.sa/mushaf-printing">مصحف المدينة النبوية، مجمع الملك فهد لطباعة المصحف الشريف</a>، رواية حفص عن عاصم. الخط لعثمان طه، والصفحات المتجهية من <a href="https://quran.ws/blocks/quran-svg/">Quran.ws</a>.</li>
       <li>التلاوات: <a href="https://mp3quran.net/ar">المكتبة الصوتية للقرآن الكريم</a>.</li>
     </ul>
     </details>
@@ -210,9 +242,22 @@
   <div class="sheet-body"><p class="sheet-intro">تُعرض الألوان بحسب علامات نسخة التجويد من <bdi>AlQuran&nbsp;Cloud</bdi>. بعض الأحكام تشترك في اللون. قد تختلف بعض علامات الضبط في نسخة التجويد عن عرض الرسم العثماني الأساسي.</p><ul id="ruleList" class="rule-list"></ul><p class="sheet-intro">المصدر: <a href="https://alquran.cloud/tajweed-guide">دليل التجويد</a>.</p></div>
 </dialog>
 
+<dialog id="printDownloadDialog" class="study-dialog print-download-dialog" aria-labelledby="printDownloadTitle">
+  <header class="sheet-head"><span class="sheet-handle" aria-hidden="true"></span><div class="sheet-title-row"><h2 id="printDownloadTitle">تنزيل المصحف المطبوع</h2><button class="close-sheet" type="button" aria-label="إغلاق" autofocus>×</button></div></header>
+  <div class="sheet-body">
+    <p>هذا التنزيل للعرض المطبوع فقط. لا يغيّر التلاوات المحفوظة أو القراءة بخط قابل للتكبير.</p>
+    <button id="printSavePage" class="btn" type="button">تنزيل هذه الصفحة</button>
+    <p id="printPackSize" class="hint"></p>
+    <progress id="printPackProgress" max="604" value="0" aria-label="تقدم تنزيل المصحف" class="hidden"></progress>
+    <p id="printSaveStatus" role="status"></p>
+    <div class="print-save-actions"><button id="printSavePack" class="btn ghost" type="button">تنزيل جميع الصفحات</button><button id="printStopPack" class="btn ghost hidden" type="button">إيقاف التنزيل</button></div>
+  </div>
+</dialog>
+
 <div id="toast" class="toast hidden"></div>
 
 <script src="study.js" defer></script>
 <script src="app.js" defer></script>
+<script src="print-view.js" defer></script>
 </body>
 </html>

@@ -152,7 +152,7 @@ function bindReadingNavigation(){
   },{passive:false});
   document.addEventListener('keydown',e=>{
     if(!['ArrowLeft','ArrowRight'].includes(e.key)||e.repeat||e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
-    if(!document.body.classList.contains('reading')||document.querySelector('dialog[open]')||!window.getSelection()?.isCollapsed)return;
+    if(!document.body.classList.contains('reading')||$('#readView').classList.contains('hidden')||document.querySelector('dialog[open]')||!window.getSelection()?.isCollapsed)return;
     if(e.target.closest?.('input,select,textarea,[contenteditable],.bottom-nav'))return;
     e.preventDefault();step(e.key==='ArrowRight'?1:-1,true);
   });
@@ -167,8 +167,8 @@ function bindUI(){
       if(x===b)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');
     });
     document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.id===b.dataset.tab));
-    if(b.dataset.tab!=='tab-mushaf')setReaderTools(false);
-    document.body.classList.toggle('reading',b.dataset.tab==='tab-mushaf'&&!$('#readView').classList.contains('hidden'));
+    if(b.dataset.tab!=='tab-mushaf'){setReaderTools(false);window.hidePrintTools?.();}
+    document.body.classList.toggle('reading',b.dataset.tab==='tab-mushaf'&&(!$('#readView').classList.contains('hidden')||!$('#printView').classList.contains('hidden')));
     window.scrollTo({top:state.tab==='tab-about'?0:(tabPositions.get(state.tab)||0),behavior:'instant'});
   });
   $('#surahSearch').oninput=e=>{
@@ -191,6 +191,7 @@ function bindUI(){
   const go=()=>{const v=latinDigits($('#pageJump').value.trim());if(/^\d{1,3}$/.test(v)&&+v>=1&&+v<=604)openPage(+v);else toast('اكتب رقم صفحة من ١ إلى ٦٠٤');};
   $('#pageJumpBtn').onclick=go;$('#pageJump').onkeydown=e=>{if(e.key==='Enter')go();};
   bindReadingNavigation();
+  window.bindPrintedReader?.();
   $('#backToReciters').onclick=()=>{$('#reciterSurahView').classList.add('hidden');$('#reciterView').classList.remove('hidden');};
   $('#backToAdhkar').onclick=()=>{$('#adhkarListView').classList.add('hidden');$('#adhkarHome').classList.remove('hidden');};
   bindAppearance();
