@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=29">
 </head>
 <body>
 
@@ -112,6 +112,7 @@
         <div id="printStatus" class="print-status" role="status">جارٍ فتح الصفحة…</div>
         <div id="printZoomViewport" class="print-zoom-viewport"><img id="printArtwork" class="print-artwork hidden" draggable="false" alt=""></div>
         <button id="printRetry" class="btn ghost print-retry hidden" type="button">إعادة المحاولة</button>
+        <button id="printFallback" class="btn ghost print-retry hidden" type="button">القراءة بخط قابل للتكبير دون إنترنت</button>
         <p id="printPageNum" class="page-num"></p>
       </div>
       <p class="print-access-note">المس الصفحة لخيارات العرض. للتفسير وألوان التجويد اختر القراءة بخط قابل للتكبير.</p>
@@ -257,7 +258,7 @@
 <div id="toast" class="toast hidden"></div>
 
 <script src="study.js" defer></script>
-<script src="app.js" defer></script>
-<script src="print-view.js" defer></script>
+<script src="app.js?v=29" defer></script>
+<script src="print-view.js?v=29" defer></script>
 </body>
 </html>

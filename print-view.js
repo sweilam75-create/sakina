@@ -62,7 +62,7 @@
     const id=++renderId;activeLoad?.abort();activeLoad=new AbortController();const signal=activeLoad.signal;
     page=p;try{localStorage.setItem(LAST,String(p));}catch(e){}
     $('#printPageLabel').textContent=`الصفحة ${AR(p)}`;$('#printPageNum').textContent=`﴿ ${AR(p)} ﴾`;
-    $('#printJump').value=AR(p);$('#printRetry').classList.add('hidden');
+    $('#printJump').value=AR(p);$('#printRetry').classList.add('hidden');$('#printFallback').classList.add('hidden');
     const status=$('#printStatus');status.classList.remove('hidden');status.textContent='جارٍ فتح الصفحة…';
     clearImage();
     try{
@@ -77,7 +77,7 @@
     }catch(e){
       if(id!==renderId||e.name==='AbortError')return;
       clearImage();status.textContent=navigator.onLine?'تعذّر فتح هذه الصفحة المطبوعة.':'هذه الصفحة المطبوعة ليست محفوظة على الجهاز.';
-      $('#printRetry').classList.remove('hidden');
+      $('#printRetry').classList.remove('hidden');$('#printFallback').classList.remove('hidden');
     }
   }
   function pageOf(starts,verse){
@@ -91,6 +91,24 @@
     try{const m=await getManifest();if(current===renderId&&state.tab==='tab-mushaf'&&!$('#readView').classList.contains('hidden'))enter(pageOf(m.starts,verse));}
     catch(e){toast('تعذّر فتح المصحف المطبوع. تحقّق من الاتصال وحاول مرة أخرى.');}
   }
+  function lastPrinted(){
+    const last=+localStorage.getItem(LAST);
+    return Number.isInteger(last)&&last>0&&last<=604?last:0;
+  }
+  let openingDefault=false;
+  window.openDefaultMushaf=async()=>{
+    if(state.tab!=='tab-mushaf'||inView()||openingDefault)return;
+    if(!$('#readView').classList.contains('hidden')){await enterFromReader();return;}
+    const last=lastPrinted(), previous=+localStorage.getItem('lastPage');
+    const start=previous>=1&&previous<=604?PAGES.p[previous-1]:null;
+    if(last||!start){enter(last||1);return;}
+    openingDefault=true;
+    const current=renderId;
+    let p=1;
+    try{const m=await getManifest();p=pageOf(m.starts,start[0]*1000+start[1]);}catch(e){}
+    finally{openingDefault=false;}
+    if(current===renderId&&state.tab==='tab-mushaf'&&!$('#surahListView').classList.contains('hidden'))enter(p);
+  };
   function enter(p){
     setReaderTools(false);$('#readView').classList.add('hidden');$('#surahListView').classList.add('hidden');$('#printView').classList.remove('hidden');
     document.body.classList.add('reading');showPage(p);$('#printSheet').focus({preventScroll:true});
@@ -171,9 +189,9 @@
     finally{pack=null;await refreshDownloadDialog();}
   }
   window.bindPrintedReader=()=>{
-    $('#openPrintIndex').onclick=()=>{const last=+localStorage.getItem(LAST);enter(Number.isInteger(last)&&last>0&&last<=604?last:1);};
+    $('#openPrintIndex').onclick=window.openDefaultMushaf;
     $('#openPrintReader').onclick=enterFromReader;
-    $('#printIndex').onclick=()=>leave(false);$('#printFlexible').onclick=()=>leave(true);
+    $('#printIndex').onclick=()=>leave(false);$('#printFlexible').onclick=$('#printFallback').onclick=()=>leave(true);
     $('#printRetry').onclick=e=>{e.stopPropagation();showPage(page,{reset:false});};
     $('#printZoomIn').onclick=()=>{setZoom(zoom+.5);setTools(false);};
     $('#printZoomOut').onclick=()=>{setZoom(zoom-.5);setTools(false);};

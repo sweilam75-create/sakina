@@ -77,6 +77,7 @@ async function boot(){
   window.addEventListener('online',()=>toast('عاد الاتصال'));
   const last=localStorage.getItem('lastSurah');
   bindUI();bindStudy();
+  window.openDefaultMushaf?.();
 }
 
 /* ---------- navigation ---------- */
@@ -160,7 +161,10 @@ function bindReadingNavigation(){
 function bindUI(){
   const tabPositions=new Map();
   document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>{
-    if(state.tab===b.dataset.tab)return;
+    if(state.tab===b.dataset.tab){
+      if(state.tab==='tab-mushaf')window.openDefaultMushaf?.();
+      return;
+    }
     tabPositions.set(state.tab,window.scrollY);state.tab=b.dataset.tab;
     document.querySelectorAll('.nav-btn').forEach(x=>{
       x.classList.toggle('active',x===b);
@@ -170,6 +174,7 @@ function bindUI(){
     if(b.dataset.tab!=='tab-mushaf'){setReaderTools(false);window.hidePrintTools?.();}
     document.body.classList.toggle('reading',b.dataset.tab==='tab-mushaf'&&(!$('#readView').classList.contains('hidden')||!$('#printView').classList.contains('hidden')));
     window.scrollTo({top:state.tab==='tab-about'?0:(tabPositions.get(state.tab)||0),behavior:'instant'});
+    if(state.tab==='tab-mushaf')window.openDefaultMushaf?.();
   });
   $('#surahSearch').oninput=e=>{
     const q=normT(e.target.value.trim());
