@@ -1,4 +1,4 @@
-const SHELL='sakina-shell-v30';
+const SHELL='sakina-shell-v31';
 const FONTS='sakina-fonts-v1';
 const AUDIO='tilawa-audio-v1';
 const PRECACHE=[

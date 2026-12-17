@@ -16,7 +16,7 @@ function showOfflineReady(){
   $('#offlineBadge').classList.remove('hidden');
   const card=$('#offlineCard');
   card.classList.remove('hidden');card.classList.add('ready');
-  $('#offlineCardText').textContent='التطبيق جاهز. نزّل صفحات المصحف التي تريد قراءتها دون إنترنت.';
+  $('#offlineCardText').textContent='التطبيق جاهز. تابع تجهيز صفحات المصحف من إعدادات التنزيل.';
   $('#offlineCardBtn').classList.add('hidden');
 }
 function showOfflineProgress(done,total){
@@ -85,6 +85,7 @@ async function initMushaf(){
   renderSurahList(QURAN,$('#surahList'),openSurah);
   renderIndex();
   window.openDefaultMushaf();
+  window.startAutomaticPrintPack();
 }
 
 /* ---------- navigation ---------- */

@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=30">
+<link rel="stylesheet" href="styles.css?v=31">
 </head>
 <body>
 
@@ -38,12 +38,16 @@
 
   <!-- ====== المصحف ====== -->
   <section id="tab-mushaf" class="tab active">
+    <div id="printAutoStatus" class="print-auto-status hidden">
+      <span id="printAutoText" role="status" aria-live="polite"></span>
+      <button id="printAutoAction" class="btn ghost hidden" type="button"></button>
+    </div>
     <div id="surahListView">
       <div id="offlineCard" class="offline-card hidden">
         <span id="offlineCardText" class="oc-text">جارٍ تجهيز نسخة دون إنترنت…</span>
         <button id="offlineCardBtn" class="btn ghost hidden">إعادة التجهيز</button>
       </div>
-      <button id="indexPrintDownloads" class="btn ghost" type="button" aria-haspopup="dialog">تجهيز المصحف دون إنترنت</button>
+      <button id="indexPrintDownloads" class="btn ghost" type="button" aria-haspopup="dialog">تنزيل المصحف دون إنترنت</button>
       <button id="openPrintIndex" class="print-entry" type="button"><span aria-hidden="true">❖</span><span><strong>متابعة قراءة المصحف</strong><small>مصحف المدينة النبوية</small></span><span aria-hidden="true">‹</span></button>
       <div class="jump-row">
         <input id="pageJump" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="رقم الصفحة" placeholder="رقم الصفحة (١–٦٠٤)">
@@ -97,7 +101,7 @@
         <button id="printFallback" class="btn ghost print-retry hidden" type="button">الصفحات المحفوظة</button>
         <p id="printPageNum" class="page-num"></p>
       </div>
-      <p class="print-access-note">المس الصفحة للأدوات. للقراءة دون إنترنت، نزّل الصفحات مسبقًا من «التحميلات».</p>
+      <p class="print-access-note">المس الصفحة للأدوات. الصفحات المحفوظة تعمل دون إنترنت.</p>
     </section>
   </section>
 
@@ -159,7 +163,7 @@
     </div>
     <section class="about-card" aria-labelledby="aboutOffline">
       <h3 id="aboutOffline">دون إنترنت</h3>
-      <p>الأذكار متاحة دون اتصال بعد تجهيز التطبيق. لقراءة المصحف دون إنترنت، افتح «التحميلات» ونزّل صفحة واحدة أو المصحف كاملًا. وللاستماع إلى التلاوات دون إنترنت، نزّل السور التي تريدها أولًا.</p>
+      <p>يُنزَّل المصحف كاملًا تلقائيًا عند فتح التطبيق وهو متصل، ويفضّل استخدام الواي فاي (حوالي ٩٧ ميجابايت). عند اكتمال التنزيل تقرأ كل الصفحات دون إنترنت. تتاح الأذكار بعد تجهيز التطبيق، وللاستماع دون إنترنت نزّل التلاوات التي تريدها.</p>
     </section>
     <details class="about-card about-sources">
       <summary>المصادر والتراخيص</summary>
@@ -184,7 +188,7 @@
 <dialog id="printDownloadDialog" class="study-dialog print-download-dialog" aria-labelledby="printDownloadTitle">
   <header class="sheet-head"><span class="sheet-handle" aria-hidden="true"></span><div class="sheet-title-row"><h2 id="printDownloadTitle">تنزيل المصحف المطبوع</h2><button class="close-sheet" type="button" aria-label="إغلاق" autofocus>×</button></div></header>
   <div class="sheet-body">
-    <p>نزّل الصفحة الحالية أو المصحف كاملًا للقراءة دون إنترنت. لا يؤثر هذا على التلاوات المحفوظة.</p>
+    <p>يتنزّل المصحف كاملًا للقراءة دون إنترنت. يمكنك إيقاف التنزيل أو متابعته هنا. هذا لا يؤثر على التلاوات المحفوظة.</p>
     <button id="printSavedList" class="btn ghost" type="button">عرض الصفحات المحفوظة</button>
     <button id="printSavePage" class="btn" type="button">تنزيل هذه الصفحة</button>
     <p id="printPackSize" class="hint"></p>
@@ -196,7 +200,7 @@
 
 <div id="toast" class="toast hidden"></div>
 
-<script src="app.js?v=30" defer></script>
-<script src="print-view.js?v=30" defer></script>
+<script src="app.js?v=31" defer></script>
+<script src="print-view.js?v=31" defer></script>
 </body>
 </html>

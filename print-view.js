@@ -1,6 +1,6 @@
 /* A zoomable rendering of the unmodified Hafs printing plates, separate from flexible text. */
 (() => {
-  const BASE='data/print/hafs-v1_1_1/', STORE='sakina-print-hafs-v1_1_1', LAST='sakinaLastPrintedPage';
+  const BASE='data/print/hafs-v1_1_1/', STORE='sakina-print-hafs-v1_1_1', LAST='sakinaLastPrintedPage', PAUSE='sakinaPrintAutoPaused';
   let manifestPromise, activeLoad, renderId=0, pack, single, page=1, zoom=1, blobUrl='', currentPageBytes=null;
   const inView=()=>state.tab==='tab-mushaf'&&!$('#printView').classList.contains('hidden');
   const scale=()=>window.visualViewport?.scale||1;
@@ -127,7 +127,7 @@
     const list=$('#savedPagesList');let pages=[];
     try{pages=(await(await caches.open(STORE)).keys()).map(k=>urlPage(new URL(k.url))).filter(p=>p>=1&&p<=604).sort((a,b)=>a-b);}catch(e){}
     list.replaceChildren();
-    if(!pages.length){const hint=document.createElement('p');hint.className='hint';hint.textContent='لا صفحات محفوظة بعد. نزّل الصفحات من «تجهيز المصحف دون إنترنت» عند توفر الاتصال.';list.appendChild(hint);}
+    if(!pages.length){const hint=document.createElement('p');hint.className='hint';hint.textContent='لا صفحات محفوظة بعد. نزّل الصفحات من «تنزيل المصحف دون إنترنت» عند توفر الاتصال.';list.appendChild(hint);}
     for(const p of pages){
       const b=document.createElement('button');b.type='button';b.className='surah-item';b.dataset.page=p;
       const label=document.createElement('span');label.className='surah-name';label.textContent=`صفحة ${AR(p)} · ${pageSegments(p).map(s=>s.name).join('، ')}`;
@@ -153,11 +153,47 @@
     }catch(e){saveStatus(e.name==='QuotaExceededError'?'مساحة الجهاز لا تكفي لتنزيل هذه الصفحة.':'تعذّر تنزيل الصفحة. تأكد من الاتصال وحاول مجددًا.');}
     finally{single=false;await refreshDownloadDialog();}
   }
+  let autoRunning=false, autoRetry=0, tries=0, packReady=false, lastAuto='';
+  const conn=navigator.connection;
+  const onMetered=()=>conn?.saveData||conn?.type==='cellular';
+  function autoNote(text,action=''){
+    const box=$('#printAutoStatus'),label=$('#printAutoText'),b=$('#printAutoAction');
+    box.classList.toggle('hidden',!text);
+    if(lastAuto!==text){label.textContent=text;lastAuto=text;}
+    b.classList.toggle('hidden',!action);b.textContent=action;
+  }
+  const pagesIn=async store=>new Set((await store.keys()).map(k=>urlPage(new URL(k.url))).filter(p=>p>=1&&p<=604)).size;
+  function pausePack(){
+    try{localStorage.setItem(PAUSE,'1');}catch(e){}
+    clearTimeout(autoRetry);pack?.abort();autoNote('تم إيقاف تنزيل المصحف. الصفحات المكتملة محفوظة.','متابعة');
+  }
+  async function automatic(force=false){
+    if(autoRunning||packReady||!PRINT_STARTS.length||document.visibilityState==='hidden')return;
+    autoRunning=true;clearTimeout(autoRetry);
+    try{
+      const run=async()=>{
+        const store=await caches.open(STORE),have=await pagesIn(store);
+        if(have===604){packReady=true;autoNote('');return;}
+        if(!navigator.onLine){autoNote('الصفحات المحفوظة متاحة. يتابع تنزيل المصحف عند الاتصال.');return;}
+        if(!force&&localStorage.getItem(PAUSE)==='1'){autoNote('تم إيقاف تنزيل المصحف.','متابعة');return;}
+        if(!force&&onMetered()){autoNote('تنزيل المصحف تلقائيًا عند الاتصال بالواي فاي · ٩٧ م.ب','تنزيل الآن');return;}
+        await savePack();
+      };
+      if(navigator.locks?.request)await navigator.locks.request(STORE,{ifAvailable:true},async lock=>{
+        if(lock){await run();return;}
+        autoNote('يجري تنزيل المصحف في نافذة أخرى.');autoRetry=setTimeout(()=>automatic(),8000);
+      });else await run();
+    }catch(e){autoNote('تعذّر فتح مساحة حفظ المصحف.','إعادة المحاولة');}
+    finally{autoRunning=false;}
+  }
+  window.startAutomaticPrintPack=()=>automatic();
+  function resumePack(){try{localStorage.removeItem(PAUSE);}catch(e){}tries=0;automatic(true);}
   async function savePack(){
     if(single||pack||!navigator.onLine)return;
     pack=new AbortController();const {signal}=pack;
     $('#printSavePage').disabled=true;$('#printSavePack').disabled=true;$('#printStopPack').classList.remove('hidden');
     saveStatus('جارٍ تنزيل الصفحات. يمكنك الإيقاف والمتابعة لاحقًا.');
+    autoNote('جارٍ تجهيز المصحف دون إنترنت · ٩٧ م.ب','إيقاف');
     try{
       const [store,m]=await Promise.all([caches.open(STORE),getManifest()]);
       const keys=new Set((await store.keys()).map(k=>k.url));let have=0;
@@ -168,6 +204,8 @@
       if(space?.quota&&space.quota-space.usage<need*1.12)throw new DOMException('Not enough storage','QuotaExceededError');
       const checkedSaved=!!downloadPage&&keys.has(file(downloadPage));
       buttonState({have,total:m.bytes,saved:checkedSaved});
+      const show=()=>autoNote(`تنزيل المصحف دون إنترنت · ${AR(Math.floor(100*have/604))}٪ من ٩٧ م.ب`,'إيقاف');
+      show();
       const workers=Array.from({length:3},async()=>{
         for(let p;(p=missing.shift());){
           abortIf(signal);
@@ -175,14 +213,21 @@
             const raw=await verifiedPage(await fetch(file(p),{signal,cache:'no-store'}),m.pages[p-1]);
             abortIf(signal);await store.put(file(p),new Response(raw.bytes,{headers:{'Content-Type':'application/gzip'}}));
             keys.add(file(p));buttonState({have:++have,total:m.bytes,saved:!!downloadPage&&keys.has(file(downloadPage))});
+            if(have%60===0)show();
           }catch(e){if(!signal.aborted)pack.abort(e);throw e;}
         }
       });
       const outcomes=await Promise.allSettled(workers);
       if(signal.aborted)throw signal.reason||cancel();
       const failed=outcomes.find(o=>o.status==='rejected');if(failed)throw failed.reason;
-      saveStatus('اكتمل التنزيل. المصحف المطبوع جاهز دون إنترنت.');
-    }catch(e){saveStatus(e.name==='AbortError'?'أُوقف التنزيل. الصفحات التي اكتملت تبقى محفوظة.':e.name==='QuotaExceededError'?'مساحة الجهاز لا تكفي للحزمة الكاملة. يمكنك تنزيل الصفحات منفردة.':'انقطع التنزيل. الصفحات المكتملة محفوظة؛ يمكنك المتابعة لاحقًا.');}
+      packReady=true;tries=0;saveStatus('اكتمل التنزيل. المصحف المطبوع جاهز دون إنترنت.');
+      autoNote('✓ اكتمل تنزيل المصحف. جميع الصفحات جاهزة دون إنترنت.');
+    }catch(e){
+      const paused=localStorage.getItem(PAUSE)==='1',quota=e.name==='QuotaExceededError';
+      const message=paused?'أُوقف التنزيل. الصفحات المكتملة محفوظة.':quota?'مساحة الجهاز لا تكفي لتنزيل المصحف.':'انقطع التنزيل. الصفحات المكتملة محفوظة.';
+      saveStatus(message);autoNote(message,paused?'متابعة':quota?'إعادة المحاولة':navigator.onLine?'متابعة':'');
+      if(!paused&&!quota&&navigator.onLine&&tries<2)autoRetry=setTimeout(()=>automatic(),4000*++tries);
+    }
     finally{pack=null;await refreshDownloadDialog();}
   }
   window.bindPrintedReader=()=>{
@@ -202,7 +247,12 @@
     $('#printDownloads').onclick=()=>openDownloads(page);$('#indexPrintDownloads').onclick=()=>openDownloads(0);
     $('#printSavedList').onclick=()=>{$('#printDownloadDialog').close();leave(true);};
     $('#printDownloadDialog .close-sheet').onclick=()=>$('#printDownloadDialog').close();
-    $('#printSavePage').onclick=()=>saveOne(downloadPage);$('#printSavePack').onclick=savePack;$('#printStopPack').onclick=()=>pack?.abort();
+    $('#printSavePage').onclick=()=>saveOne(downloadPage);
+    $('#printSavePack').onclick=resumePack;$('#printStopPack').onclick=pausePack;
+    $('#printAutoAction').onclick=()=>pack?pausePack():resumePack();
+    window.addEventListener('online',()=>automatic());
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)automatic();});
+    conn?.addEventListener?.('change',()=>automatic());
     const step=d=>{if(page+d>=1&&page+d<=604)showPage(page+d);};
     let start, ignoreClick=0;
     sheet.onclick=e=>{if(Date.now()>=ignoreClick&&!e.target.closest('button'))toggle();};
