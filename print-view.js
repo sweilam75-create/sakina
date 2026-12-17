@@ -60,7 +60,7 @@
     if(!Number.isInteger(p)||p<1||p>604)return;
     if(reset){setZoom(1);setTools(false);window.scrollTo({top:0,behavior:'instant'});}
     const id=++renderId;activeLoad?.abort();activeLoad=new AbortController();const signal=activeLoad.signal;
-    page=p;try{localStorage.setItem(LAST,String(p));}catch(e){}
+    page=p;updatePrintMark(p);try{localStorage.setItem(LAST,String(p));}catch(e){}
     $('#printPageLabel').textContent=`الصفحة ${AR(p)}`;$('#printPageNum').textContent=`﴿ ${AR(p)} ﴾`;
     $('#printJump').value=AR(p);$('#printRetry').classList.add('hidden');$('#printFallback').classList.add('hidden');
     const status=$('#printStatus');status.classList.remove('hidden');status.textContent='جارٍ فتح الصفحة…';
@@ -77,7 +77,7 @@
     }catch(e){
       if(id!==renderId||e.name==='AbortError')return;
       clearImage();status.textContent=navigator.onLine?'تعذّر فتح هذه الصفحة المطبوعة.':'هذه الصفحة المطبوعة ليست محفوظة على الجهاز.';
-      $('#printRetry').classList.remove('hidden');$('#printFallback').classList.remove('hidden');
+      $('#printRetry').classList.toggle('hidden',!navigator.onLine);$('#printFallback').classList.remove('hidden');
     }
   }
   function pageOf(starts,verse){
@@ -85,69 +85,66 @@
     while(lo+1<hi){const m=lo+hi>>1;if(starts[m]<=verse)lo=m;else hi=m;}
     return lo+1;
   }
-  async function enterFromReader(){
-    const verse=state.surahPage?state.surahPage*1000+1:PAGES.p[curPage-1][0]*1000+PAGES.p[curPage-1][1];
-    const current=renderId;
-    try{const m=await getManifest();if(current===renderId&&state.tab==='tab-mushaf'&&!$('#readView').classList.contains('hidden'))enter(pageOf(m.starts,verse));}
-    catch(e){toast('تعذّر فتح المصحف المطبوع. تحقّق من الاتصال وحاول مرة أخرى.');}
-  }
+  window.findPrintedPage=verse=>pageOf(PRINT_STARTS,verse);
+  window.initPrintedIndex=async()=>{PRINT_STARTS=(await getManifest()).starts;};
   function lastPrinted(){
     const last=+localStorage.getItem(LAST);
     return Number.isInteger(last)&&last>0&&last<=604?last:0;
   }
-  let openingDefault=false;
-  window.openDefaultMushaf=async()=>{
-    if(state.tab!=='tab-mushaf'||inView()||openingDefault)return;
-    if(!$('#readView').classList.contains('hidden')){await enterFromReader();return;}
-    const last=lastPrinted(), previous=+localStorage.getItem('lastPage');
-    const start=previous>=1&&previous<=604?PAGES.p[previous-1]:null;
-    if(last||!start){enter(last||1);return;}
-    openingDefault=true;
-    const current=renderId;
-    let p=1;
-    try{const m=await getManifest();p=pageOf(m.starts,start[0]*1000+start[1]);}catch(e){}
-    finally{openingDefault=false;}
-    if(current===renderId&&state.tab==='tab-mushaf'&&!$('#surahListView').classList.contains('hidden'))enter(p);
-  };
+  function preferredPage(){
+    if(lastPrinted())return lastPrinted();
+    const legacySurah=+localStorage.getItem('lastShortSurah');
+    if(legacySurah>=93&&legacySurah<=114)return window.findPrintedPage(legacySurah*1000+1);
+    const start=PAGES.p[(+localStorage.getItem('lastPage'))-1];
+    return start?window.findPrintedPage(start[0]*1000+start[1]):1;
+  }
+  window.openDefaultMushaf=()=>{if(state.tab!=='tab-mushaf'||inView())return;if(!PRINT_STARTS.length){initMushaf();return;}enter(preferredPage());};
+  window.openPrintedPage=p=>{if(!PRINT_STARTS.length){initMushaf().then(()=>{if(PRINT_STARTS.length&&inView())window.openPrintedPage(p);});return;}if(Number.isInteger(p)&&p>=1&&p<=604)enter(p);};
   function enter(p){
-    setReaderTools(false);$('#readView').classList.add('hidden');$('#surahListView').classList.add('hidden');$('#printView').classList.remove('hidden');
+    $('#surahListView').classList.add('hidden');$('#printView').classList.remove('hidden');
     document.body.classList.add('reading');showPage(p);$('#printSheet').focus({preventScroll:true});
   }
-  async function leave(flexible){
-    let target=page, verse;
-    if(flexible){
-      const here=page;
-      try{const m=await getManifest();if(page!==here||!inView())return;verse=m.starts[here-1];target=pageOf(PAGES.p.map(([s,a])=>s*1000+a),verse);}
-      catch(e){toast('تعذّر تحديد الموضع. يمكنك العودة إلى الفهرس.');return;}
-    }
+  function leave(saved=false){
     setTools(false);++renderId;activeLoad?.abort();clearImage();$('#printView').classList.add('hidden');
-    if(flexible){
-      openPage(target);$('#pageSheet').focus({preventScroll:true});
-      if(verse!==PAGES.p[target-1][0]*1000+PAGES.p[target-1][1]){
-        document.querySelector(`#ayahText [data-s="${Math.floor(verse/1000)}"][data-a="${verse%1000}"]`)?.scrollIntoView({block:'start',behavior:'instant'});
-      }
-    }else {$('#surahListView').classList.remove('hidden');document.body.classList.remove('reading');renderMarks();window.scrollTo({top:0,behavior:'instant'});$('#openPrintIndex').focus({preventScroll:true});}
+    $('#surahListView').classList.remove('hidden');document.body.classList.remove('reading');if(PRINT_STARTS.length)renderMarks();
+    if(saved)$('#surahListView [data-seg="segSaved"]').click();
+    else if($('#surahListView [data-seg="segSaved"]').classList.contains('active'))window.renderSavedPages();
+    window.scrollTo({top:0,behavior:'instant'});(saved?$('#surahListView [data-seg="segSaved"]'):$('#openPrintIndex')).focus({preventScroll:true});
   }
   const saveStatus=text=>$('#printSaveStatus').textContent=text;
   function buttonState({saved=false,have=0,total=0}={}){
-    $('#printSavePage').disabled=saved||!!single||!!pack;
+    $('#printSavePage').classList.toggle('hidden',!downloadPage);
+    $('#printSavePage').disabled=!navigator.onLine||saved||!!single||!!pack;
     $('#printSavePage').textContent=saved?'هذه الصفحة محفوظة ✓':'تنزيل هذه الصفحة';
-    $('#printSavePack').disabled=have===604||!!pack||!!single||total===0;
+    $('#printSavePack').disabled=!navigator.onLine||have===604||!!pack||!!single||total===0;
     $('#printSavePack').textContent=have===604?'جميع الصفحات محفوظة ✓':have?'متابعة تنزيل جميع الصفحات':'تنزيل جميع الصفحات';
     $('#printStopPack').classList.toggle('hidden',!pack);
     $('#printPackProgress').classList.toggle('hidden',!(have||pack));$('#printPackProgress').value=have;
     $('#printPackSize').textContent=total?`الحزمة الكاملة: ${formattedSize(total)}. المحفوظ: ${AR(have)} من ٦٠٤ صفحة.`:'جارٍ تحديد حجم التنزيل…';
   }
   const urlPage=url=>Number(url.pathname.match(/\/(\d{3})\.svg\.gz$/)?.[1])||0;
+  window.renderSavedPages=async()=>{
+    const list=$('#savedPagesList');let pages=[];
+    try{pages=(await(await caches.open(STORE)).keys()).map(k=>urlPage(new URL(k.url))).filter(p=>p>=1&&p<=604).sort((a,b)=>a-b);}catch(e){}
+    list.replaceChildren();
+    if(!pages.length){const hint=document.createElement('p');hint.className='hint';hint.textContent='لا صفحات محفوظة بعد. نزّل الصفحات من «تجهيز المصحف دون إنترنت» عند توفر الاتصال.';list.appendChild(hint);}
+    for(const p of pages){
+      const b=document.createElement('button');b.type='button';b.className='surah-item';b.dataset.page=p;
+      const label=document.createElement('span');label.className='surah-name';label.textContent=`صفحة ${AR(p)} · ${pageSegments(p).map(s=>s.name).join('، ')}`;
+      b.appendChild(label);b.onclick=()=>window.openPrintedPage(p);list.appendChild(b);
+    }
+  };
+  let downloadPage=1;
+  function openDownloads(p){downloadPage=p;$('#printDownloadDialog').showModal();refreshDownloadDialog();}
   async function refreshDownloadDialog(){
     try{
       const [store,m]=await Promise.all([caches.open(STORE),getManifest()]);
       const have=(await store.keys()).filter(k=>urlPage(new URL(k.url))).length;
-      buttonState({have,total:m.bytes,saved:!!(await store.match(file(page)))});
+      buttonState({have,total:m.bytes,saved:!!downloadPage&&!!(await store.match(file(downloadPage)))});
     }catch(e){saveStatus('تعذّر فتح مساحة الحفظ. جرّب من المتصفح وأنت متصل.');}
   }
   async function saveOne(p){
-    if(single||pack)return;
+    if(!p||single||pack||!navigator.onLine)return;
     single=true;
     $('#printSavePage').disabled=true;$('#printSavePack').disabled=true;saveStatus('جارٍ تنزيل الصفحة…');
     try{
@@ -157,7 +154,7 @@
     finally{single=false;await refreshDownloadDialog();}
   }
   async function savePack(){
-    if(single||pack)return;
+    if(single||pack||!navigator.onLine)return;
     pack=new AbortController();const {signal}=pack;
     $('#printSavePage').disabled=true;$('#printSavePack').disabled=true;$('#printStopPack').classList.remove('hidden');
     saveStatus('جارٍ تنزيل الصفحات. يمكنك الإيقاف والمتابعة لاحقًا.');
@@ -169,7 +166,7 @@
       const need=missing.reduce((n,p)=>n+m.pages[p-1][1],0);
       const space=await navigator.storage?.estimate?.().catch(()=>null);
       if(space?.quota&&space.quota-space.usage<need*1.12)throw new DOMException('Not enough storage','QuotaExceededError');
-      const checkedSaved=keys.has(file(page));
+      const checkedSaved=!!downloadPage&&keys.has(file(downloadPage));
       buttonState({have,total:m.bytes,saved:checkedSaved});
       const workers=Array.from({length:3},async()=>{
         for(let p;(p=missing.shift());){
@@ -177,7 +174,7 @@
           try{
             const raw=await verifiedPage(await fetch(file(p),{signal,cache:'no-store'}),m.pages[p-1]);
             abortIf(signal);await store.put(file(p),new Response(raw.bytes,{headers:{'Content-Type':'application/gzip'}}));
-            keys.add(file(p));buttonState({have:++have,total:m.bytes,saved:keys.has(file(page))});
+            keys.add(file(p));buttonState({have:++have,total:m.bytes,saved:!!downloadPage&&keys.has(file(downloadPage))});
           }catch(e){if(!signal.aborted)pack.abort(e);throw e;}
         }
       });
@@ -190,8 +187,8 @@
   }
   window.bindPrintedReader=()=>{
     $('#openPrintIndex').onclick=window.openDefaultMushaf;
-    $('#openPrintReader').onclick=enterFromReader;
-    $('#printIndex').onclick=()=>leave(false);$('#printFlexible').onclick=$('#printFallback').onclick=()=>leave(true);
+    $('#printIndex').onclick=()=>leave(false);$('#printFallback').onclick=()=>leave(true);
+    $('#printMark').onclick=()=>togglePrintMark(page);
     $('#printRetry').onclick=e=>{e.stopPropagation();showPage(page,{reset:false});};
     $('#printZoomIn').onclick=()=>{setZoom(zoom+.5);setTools(false);};
     $('#printZoomOut').onclick=()=>{setZoom(zoom-.5);setTools(false);};
@@ -202,8 +199,10 @@
     $('#printCloseTools').onclick=e=>{setTools(false);if(e.detail===0)key.focus({preventScroll:true});};
     const jump=()=>{const v=latinDigits($('#printJump').value.trim());if(/^\d{1,3}$/.test(v)&&+v>=1&&+v<=604)showPage(+v);else toast('اكتب رقم صفحة من ١ إلى ٦٠٤');};
     $('#printGo').onclick=jump;$('#printJump').onkeydown=e=>{if(e.key==='Enter')jump();};
-    $('#printDownloads').onclick=()=>{$('#printDownloadDialog').showModal();refreshDownloadDialog();};
-    $('#printSavePage').onclick=()=>saveOne(page);$('#printSavePack').onclick=savePack;$('#printStopPack').onclick=()=>pack?.abort();
+    $('#printDownloads').onclick=()=>openDownloads(page);$('#indexPrintDownloads').onclick=()=>openDownloads(0);
+    $('#printSavedList').onclick=()=>{$('#printDownloadDialog').close();leave(true);};
+    $('#printDownloadDialog .close-sheet').onclick=()=>$('#printDownloadDialog').close();
+    $('#printSavePage').onclick=()=>saveOne(downloadPage);$('#printSavePack').onclick=savePack;$('#printStopPack').onclick=()=>pack?.abort();
     const step=d=>{if(page+d>=1&&page+d<=604)showPage(page+d);};
     let start, ignoreClick=0;
     sheet.onclick=e=>{if(Date.now()>=ignoreClick&&!e.target.closest('button'))toggle();};

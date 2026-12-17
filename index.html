@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=29">
+<link rel="stylesheet" href="styles.css?v=30">
 </head>
 <body>
 
@@ -23,7 +23,7 @@
   <h1 id="appTitle" class="wordmark">سَكِينَة</h1>
   <div class="header-ornament">✦ ۞ ✦</div>
   <p class="tagline">القرآن الكريم والأذكار — يعمل دون إنترنت</p>
-  <div id="offlineBadge" class="offline-badge hidden">✓ جاهز للعمل دون إنترنت</div>
+  <div id="offlineBadge" class="offline-badge hidden">✓ التطبيق جاهز دون إنترنت</div>
 </header>
 
 <div id="webViewBanner" class="webview-banner hidden">
@@ -43,8 +43,8 @@
         <span id="offlineCardText" class="oc-text">جارٍ تجهيز نسخة دون إنترنت…</span>
         <button id="offlineCardBtn" class="btn ghost hidden">إعادة التجهيز</button>
       </div>
-      <div id="continueWrap"></div>
-      <button id="openPrintIndex" class="print-entry" type="button"><span aria-hidden="true">❖</span><span><strong>عرض المصحف المطبوع</strong><small>صفحات مصحف المدينة النبوية</small></span><span aria-hidden="true">‹</span></button>
+      <button id="indexPrintDownloads" class="btn ghost" type="button" aria-haspopup="dialog">تجهيز المصحف دون إنترنت</button>
+      <button id="openPrintIndex" class="print-entry" type="button"><span aria-hidden="true">❖</span><span><strong>متابعة قراءة المصحف</strong><small>مصحف المدينة النبوية</small></span><span aria-hidden="true">‹</span></button>
       <div class="jump-row">
         <input id="pageJump" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="رقم الصفحة" placeholder="رقم الصفحة (١–٦٠٤)">
         <button id="pageJumpBtn" class="btn">اذهب</button>
@@ -53,6 +53,7 @@
         <button class="seg-btn active" data-seg="segSurah" aria-pressed="true" aria-controls="segSurah">السور</button>
         <button class="seg-btn" data-seg="segPages" aria-pressed="false" aria-controls="segPages">الصفحات</button>
         <button class="seg-btn" data-seg="segJuz" aria-pressed="false" aria-controls="segJuz">الأجزاء</button>
+        <button class="seg-btn" data-seg="segSaved" aria-pressed="false" aria-controls="segSaved">المحفوظة</button>
         <button class="seg-btn" data-seg="segMarks" aria-pressed="false" aria-controls="segMarks">علاماتي</button>
       </div>
       <div id="segSurah" class="seg-pane">
@@ -65,34 +66,15 @@
         <div id="pageIndexList" class="page-index-list"></div>
       </div>
       <div id="segJuz" class="seg-pane hidden"><div id="juzList" class="surah-list"></div></div>
+      <div id="segSaved" class="seg-pane hidden"><div id="savedPagesList" class="surah-list"></div></div>
       <div id="segMarks" class="seg-pane hidden"><div id="marksList" class="surah-list"></div></div>
-    </div>
-    <div id="readView" class="hidden">
-      <button id="readerToolsKey" class="reader-tools-key btn ghost" type="button" aria-controls="readerTools" aria-expanded="false">أدوات القراءة</button>
-      <div id="readerTools" class="reading-tools-overlay hidden" role="group" aria-label="أدوات القراءة">
-        <div class="read-toolbar">
-          <button id="backToList" class="btn ghost">‹ الفهرس</button>
-          <button id="markBtn" class="btn ghost mark-btn" title="علامة">علامة</button>
-          <button id="appearanceBtn" class="btn ghost" type="button" aria-haspopup="dialog">مظهر القراءة</button>
-          <button id="hideReaderTools" class="btn ghost" type="button" aria-label="إخفاء أدوات القراءة">×</button>
-        </div>
-        <div class="study-toolbar"><button id="pickVerse" type="button" aria-pressed="false">تفسير آية</button><button id="tajToggle" type="button" aria-pressed="false">ألوان التجويد</button><button id="tajKey" type="button" aria-label="مفتاح ألوان التجويد">؟</button></div>
-        <button id="openPrintReader" class="print-switch btn ghost" type="button">عرض المصحف المطبوع</button>
-        <p class="reader-turn-hint">التقليب بالسحب أو بسهمَي لوحة المفاتيح</p>
-        <p id="verseColorHint" aria-live="polite">المس الصفحة لإخفاء الأدوات</p>
-      </div>
-      <div class="page-head"><span id="pgJuz"></span><span id="pgSurah"></span><span id="pgHizb"></span></div>
-      <div id="pageSheet" class="page-sheet" tabindex="-1" role="region" aria-label="صفحة القراءة" aria-keyshortcuts="ArrowRight ArrowLeft">
-        <div id="ayahText" class="ayah-text page-text"></div>
-        <div id="pageNum" class="page-num"></div>
-      </div>
     </div>
     <section id="printView" class="hidden" aria-label="عرض المصحف المطبوع">
       <button id="printToolsKey" class="reader-tools-key btn ghost" type="button" aria-controls="printTools" aria-expanded="false">أدوات المصحف المطبوع</button>
       <div id="printTools" class="reading-tools-overlay print-tools hidden" aria-label="أدوات المصحف المطبوع">
         <div class="read-toolbar">
           <button id="printIndex" class="btn ghost" type="button">‹ الفهرس</button>
-          <button id="printFlexible" class="btn ghost" type="button">القراءة بخط قابل للتكبير</button>
+          <button id="printMark" class="btn ghost" type="button" aria-pressed="false">علامة</button>
           <button id="printCloseTools" class="btn ghost" type="button" aria-label="إخفاء أدوات المصحف المطبوع">×</button>
         </div>
         <div class="print-tools-grid">
@@ -112,10 +94,10 @@
         <div id="printStatus" class="print-status" role="status">جارٍ فتح الصفحة…</div>
         <div id="printZoomViewport" class="print-zoom-viewport"><img id="printArtwork" class="print-artwork hidden" draggable="false" alt=""></div>
         <button id="printRetry" class="btn ghost print-retry hidden" type="button">إعادة المحاولة</button>
-        <button id="printFallback" class="btn ghost print-retry hidden" type="button">القراءة بخط قابل للتكبير دون إنترنت</button>
+        <button id="printFallback" class="btn ghost print-retry hidden" type="button">الصفحات المحفوظة</button>
         <p id="printPageNum" class="page-num"></p>
       </div>
-      <p class="print-access-note">المس الصفحة لخيارات العرض. للتفسير وألوان التجويد اختر القراءة بخط قابل للتكبير.</p>
+      <p class="print-access-note">المس الصفحة للأدوات. للقراءة دون إنترنت، نزّل الصفحات مسبقًا من «التحميلات».</p>
     </section>
   </section>
 
@@ -177,16 +159,14 @@
     </div>
     <section class="about-card" aria-labelledby="aboutOffline">
       <h3 id="aboutOffline">دون إنترنت</h3>
-      <p>بعد اكتمال تجهيز النسخة على جهازك، يمكنك قراءة المصحف والأذكار والتفسير الميسّر وتفسير السعدي دون اتصال. للاستماع إلى التلاوات دون إنترنت، نزّل السور التي تريدها أولًا.</p>
+      <p>الأذكار متاحة دون اتصال بعد تجهيز التطبيق. لقراءة المصحف دون إنترنت، افتح «التحميلات» ونزّل صفحة واحدة أو المصحف كاملًا. وللاستماع إلى التلاوات دون إنترنت، نزّل السور التي تريدها أولًا.</p>
     </section>
     <details class="about-card about-sources">
       <summary>المصادر والتراخيص</summary>
     <ul>
-      <li>نص المصحف: <a href="https://tanzil.net">مشروع تنزيل (Tanzil)</a>، <a href="https://tanzil.net/docs/text_license">CC BY 3.0</a>.</li>
-      <li>التفاسير الخمسة: <a href="https://tafsir.net">مركز تفسير للدراسات القرآنية</a>، من <a href="https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data">قاعدة بيانات Tafsir MCP</a>، بترخيص <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. عُدّل تنسيق العرض.</li>
-      <li>نسخة التجويد الملونة: <a href="https://alquran.cloud/tajweed-guide">AlQuran Cloud</a>، مع ألوان معدّلة لوضوح القراءة.</li>
-      <li>خطوط القراءة: أميري قرآن وشهرزاد الجديد، بترخيص <a href="fonts/ScheherazadeNew-OFL.txt">SIL OFL 1.1</a>. <a href="fonts/AmiriQuran-OFL.txt">ترخيص أميري قرآن</a>.</li>
-      <li>العرض المطبوع: <a href="https://qurancomplex.gov.sa/mushaf-printing">مصحف المدينة النبوية، مجمع الملك فهد لطباعة المصحف الشريف</a>، رواية حفص عن عاصم. الخط لعثمان طه، والصفحات المتجهية من <a href="https://quran.ws/blocks/quran-svg/">Quran.ws</a>.</li>
+      <li>بيانات فهرس السور والآيات: <a href="https://tanzil.net">مشروع تنزيل (Tanzil)</a>، <a href="https://tanzil.net/docs/text_license">CC BY 3.0</a>.</li>
+      <li>خط عنوان التطبيق: <a href="fonts/AmiriQuran-OFL.txt">أميري قرآن، SIL OFL 1.1</a>.</li>
+      <li>المصحف: <a href="https://qurancomplex.gov.sa/mushaf-printing">مصحف المدينة النبوية، مجمع الملك فهد لطباعة المصحف الشريف</a>، رواية حفص عن عاصم. الخط لعثمان طه، والصفحات المتجهية من <a href="https://quran.ws/blocks/quran-svg/">Quran.ws</a>.</li>
       <li>التلاوات: <a href="https://mp3quran.net/ar">المكتبة الصوتية للقرآن الكريم</a>.</li>
     </ul>
     </details>
@@ -201,52 +181,11 @@
   <button class="nav-btn" data-tab="tab-about"><svg class="nav-icon" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>حول التطبيق</button>
 </nav>
 
-<dialog class="study-dialog appearance-dialog" id="appearanceDialog" aria-labelledby="appearanceTitle">
-  <header class="sheet-head">
-    <span class="sheet-handle" aria-hidden="true"></span>
-    <div class="sheet-title-row"><h2 id="appearanceTitle">مظهر القراءة</h2><button class="close-sheet" type="button" aria-label="إغلاق إعدادات القراءة" autofocus>×</button></div>
-  </header>
-  <div class="sheet-body">
-    <p class="appearance-intro">اختر ما يريح عينك. تُحفظ اختياراتك على هذا الجهاز.</p>
-    <label for="paperChoice">خلفية المصحف</label>
-    <select id="paperChoice"><option value="cream">كريمية</option><option value="sage">خضراء فاتحة</option><option value="white">بيضاء</option></select>
-    <label for="faceChoice">نوع الخط</label>
-    <select id="faceChoice"><option value="amiri">أميري قرآن</option><option value="scheherazade">شهرزاد الجديد</option></select>
-    <label for="weightChoice">سماكة الخط</label>
-    <select id="weightChoice" aria-describedby="weightHint"><option value="400">عادي</option><option value="500">متوسط</option></select>
-    <p class="weight-hint" id="weightHint"></p>
-    <label for="sizeChoice">حجم الخط <output id="sizeDisplay" for="sizeChoice"></output></label>
-    <div class="size-row"><button id="fontDown" type="button" aria-label="تصغير الخط">−</button><input id="sizeChoice" type="range" min="16" max="40" step="2" dir="ltr"><button id="fontUp" type="button" aria-label="تكبير الخط">+</button></div>
-    <label for="sealChoice">زخرفة أرقام الآيات</label>
-    <select id="sealChoice"><option value="octagon">ثمانية ذهبية</option><option value="shamsa">شمسة زرقاء</option></select>
-    <div class="seal-sample" aria-hidden="true"><span class="ayah-num"><span class="ayah-num-digit">١</span></span><span class="ayah-num ayah-num-wide"><span class="ayah-num-digit">١٢٣</span></span></div>
-    <p class="preview-caption">معاينة: الإخلاص، الآية ١</p>
-    <p id="appearanceVerse" class="appearance-verse"></p>
-  </div>
-  <footer class="sheet-foot"><button id="resetAppearance" type="button">استعادة الإعدادات الأصلية</button><button id="doneAppearance" type="button">تم</button></footer>
-</dialog>
-
-<dialog class="study-dialog" id="tafsirDialog" aria-labelledby="studyTitle">
-  <header class="sheet-head">
-    <span class="sheet-handle" aria-hidden="true"></span>
-    <div class="sheet-title-row"><div><p class="sheet-eyebrow" id="studyPlace"></p><h2 id="studyTitle">تفسير الآية</h2></div><button class="close-sheet" type="button" aria-label="إغلاق التفسير" autofocus>×</button></div>
-  </header>
-  <div id="studyBody" class="sheet-body">
-    <p id="studyVerse" class="study-verse"></p>
-    <div id="studyBooks" class="book-row" role="group" aria-label="اختر التفسير"></div>
-    <div id="studyText" class="study-text" aria-live="polite"></div>
-  </div>
-  <footer class="sheet-foot"><button id="studyPrev" type="button">‹ الآية السابقة</button><button id="studyNext" type="button">الآية التالية ›</button></footer>
-</dialog>
-<dialog class="study-dialog" id="tajDialog" aria-labelledby="tajTitle">
-  <header class="sheet-head"><span class="sheet-handle" aria-hidden="true"></span><div class="sheet-title-row"><h2 id="tajTitle">مفتاح ألوان التجويد</h2><button class="close-sheet" type="button" aria-label="إغلاق مفتاح الألوان" autofocus>×</button></div></header>
-  <div class="sheet-body"><p class="sheet-intro">تُعرض الألوان بحسب علامات نسخة التجويد من <bdi>AlQuran&nbsp;Cloud</bdi>. بعض الأحكام تشترك في اللون. قد تختلف بعض علامات الضبط في نسخة التجويد عن عرض الرسم العثماني الأساسي.</p><ul id="ruleList" class="rule-list"></ul><p class="sheet-intro">المصدر: <a href="https://alquran.cloud/tajweed-guide">دليل التجويد</a>.</p></div>
-</dialog>
-
 <dialog id="printDownloadDialog" class="study-dialog print-download-dialog" aria-labelledby="printDownloadTitle">
   <header class="sheet-head"><span class="sheet-handle" aria-hidden="true"></span><div class="sheet-title-row"><h2 id="printDownloadTitle">تنزيل المصحف المطبوع</h2><button class="close-sheet" type="button" aria-label="إغلاق" autofocus>×</button></div></header>
   <div class="sheet-body">
-    <p>هذا التنزيل للعرض المطبوع فقط. لا يغيّر التلاوات المحفوظة أو القراءة بخط قابل للتكبير.</p>
+    <p>نزّل الصفحة الحالية أو المصحف كاملًا للقراءة دون إنترنت. لا يؤثر هذا على التلاوات المحفوظة.</p>
+    <button id="printSavedList" class="btn ghost" type="button">عرض الصفحات المحفوظة</button>
     <button id="printSavePage" class="btn" type="button">تنزيل هذه الصفحة</button>
     <p id="printPackSize" class="hint"></p>
     <progress id="printPackProgress" max="604" value="0" aria-label="تقدم تنزيل المصحف" class="hidden"></progress>
@@ -257,8 +196,7 @@
 
 <div id="toast" class="toast hidden"></div>
 
-<script src="study.js" defer></script>
-<script src="app.js?v=29" defer></script>
-<script src="print-view.js?v=29" defer></script>
+<script src="app.js?v=30" defer></script>
+<script src="print-view.js?v=30" defer></script>
 </body>
 </html>

@@ -524,3 +524,6 @@ body:has(#tab-about.active) .app-header :is(.header-ornament,.tagline,.offline-b
 .print-download-dialog .sheet-body{display:grid;gap:10px;line-height:1.65}
 .print-download-dialog progress{width:100%;accent-color:var(--mushaf-navy)}
 .print-save-actions{display:flex;flex-wrap:wrap;gap:8px}
+
+#indexPrintDownloads{display:block;width:100%;margin:8px 0 12px}
+@media(max-width:360px){#surahListView .seg-btn{font-size:.79rem}}
