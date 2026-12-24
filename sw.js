@@ -1,4 +1,4 @@
-const SHELL='sakina-shell-v33';
+const SHELL='sakina-shell-v34';
 const FONTS='sakina-fonts-v1';
 const AUDIO='tilawa-audio-v1';
 const PRECACHE=[
@@ -96,6 +96,9 @@ async function cacheFirst(req){
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const url=new URL(e.request.url);
+
+  // The recitation route has its own scoped worker and opt-in storage.
+  if(url.origin===location.origin&&url.pathname.startsWith(new URL('recitation-pilot/',self.registration.scope).pathname))return;
 
   if(e.request.mode==='navigate'){
     e.respondWith((async()=>{

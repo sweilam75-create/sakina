@@ -1,0 +1,40 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#155c47"><link rel="manifest" href="../manifest.webmanifest"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://cdn.mp3quran.net; style-src 'self'; font-src 'self'; media-src blob:; img-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'"><link rel="icon" href="../icons/favicon-32.png"><title>تصويب التلاوة | سكينة</title><link rel="stylesheet" href="section.css"><script src="section.js?v=4" defer></script></head><body><header class="recitation-return"><a href="../">العودة إلى سكينة</a></header><main>  <section id="tab-correction" class="tab correction active" aria-labelledby="correctionTitle">
+    <div class="correction-card">
+      <p class="correction-eyebrow">سكينة · رواية حفص</p>
+      <h2 id="correctionTitle">تصويب التلاوة</h2>
+      <p class="correction-intro">سجّل آية كاملة أو آيات متتالية، ثم اضغط «تصويب التلاوة» لتستمع إلى الموضع نفسه بصوت الشيخ. يبقى تسجيلك على جهازك، ولا يعطيك التطبيق درجة أو حكمًا على التجويد.</p>
+<div class="pilot-setup"><p>للتعرّف على تسجيلك، جهّز ملفات التعرّف مرة واحدة. يفضّل استخدام الواي فاي. يمكنك الاستماع باختيار الآيات يدويًا من دون هذه الحزمة.</p><div class="correction-actions"><button type="button" class="btn" id="preparePilot" disabled>تنزيل حزمة التعرّف (١٣٠ م.ب.)</button><button type="button" class="btn ghost" id="cancelPilot" hidden>إيقاف التنزيل</button><button type="button" class="btn ghost" id="manualPilot" disabled>اختيار الآيات يدويًا</button></div><p id="pilotState" role="status" aria-live="polite">جارٍ تجهيز الصفحة…</p></div>
+      <div class="correction-selects">
+        <label for="passageReciter">الشيخ · رواية حفص عن عاصم<select id="passageReciter">
+          <option value="husary">محمود خليل الحصري</option><option value="minshawi">محمد صديق المنشاوي</option>
+        </select></label>
+      </div>
+      <div class="correction-actions">
+        <button class="btn" type="button" id="correctionStart" disabled>ابدأ التسجيل</button>
+        <button class="btn" type="button" id="correctionStop" disabled>إيقاف التسجيل</button>
+        <button class="btn ghost" type="button" id="correctionRedo" disabled>تسجيل جديد</button>
+        <button class="btn ghost" type="button" id="correctionDelete" disabled>حذف التسجيل</button>
+        <button class="btn" type="button" id="correctReading" disabled>تصويب التلاوة</button>
+      </div>
+      <p id="correctionStatus" class="correction-status" role="status" aria-live="polite">جارٍ تجهيز تصويب التلاوة…</p>
+      <div id="correctionPlayback" hidden><p>استمع إلى تسجيلك</p><audio aria-label="تسجيل تلاوتك" id="correctionAudio" controls preload="none"></audio></div>
+      <div id="passageResult" class="tilawa-trial" hidden>
+        <strong id="passageLabel"></strong><p class="correction-verse-text" id="passageText"></p>
+        <div class="correction-actions"><button class="btn" id="passagePlay" type="button">استمع إلى تلاوة الشيخ</button><button class="btn ghost" id="passageStop" type="button" disabled>إيقاف التلاوة</button><button class="btn ghost" id="passageChange" type="button">غيّر الموضع</button></div>
+        <p id="passageAudioStatus" class="correction-status" role="status" aria-live="polite"></p>
+      </div>
+      <div id="passageManual" class="tilawa-trial" hidden>
+        <strong>حدّد المقطع الذي قرأته</strong>
+        <div class="correction-selects">
+          <label for="correctionSurah">السورة<select id="correctionSurah"></select></label>
+          <label for="passageFrom">من الآية<select id="passageFrom"></select></label>
+          <label for="passageTo">إلى الآية<select id="passageTo"></select></label>
+        </div>
+        <div class="correction-actions"><button class="btn ghost" id="passageAll" type="button">السورة كاملة</button><button class="btn" id="passageManualPlay" type="button">استمع إلى المقطع المحدد</button></div>
+      </div>
+      <aside class="correction-notice">
+        <strong>تصويب بالسماع</strong>
+        <p>التعرّف على الموضع يعمل على جهازك وقد لا ينجح. عندما لا يتعرّف عليه بثقة، سيطلب منك اختيار الآيات يدويًا. قد تحتاج إلى الإنترنت لجلب تلاوة الشيخ عند أول استماع إلى آية.</p>
+      </aside>
+    </div>
+  </section><footer><a href="https://mp3quran.net/ar">مصدر التلاوات</a> · <a href="notices/NOTICE.md">التراخيص</a></footer></main></body></html>

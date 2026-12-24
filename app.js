@@ -92,7 +92,7 @@ async function initMushaf(){
 /* ---------- navigation ---------- */
 function bindUI(){
   const tabPositions=new Map();
-  document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.nav-btn[data-tab]').forEach(b=>b.onclick=()=>{
     if(state.tab===b.dataset.tab){
       if(state.tab==='tab-mushaf')window.openDefaultMushaf?.();
       return;

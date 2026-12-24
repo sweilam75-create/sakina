@@ -36,3 +36,5 @@
 
 @font-face{font-family:Amiri;src:url(../fonts/AmiriQuran-Regular.ttf)}
 *{box-sizing:border-box}body{margin:0;background:#f5f1e5;font-family:system-ui,sans-serif}.btn{background:#155c47;border:1px solid #155c47;border-radius:10px;padding:.55rem .75rem;color:#fff;font:inherit;cursor:pointer}.btn.ghost{background:#fff;color:#155c47}.btn:disabled{cursor:default}.btn:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #b16b00;outline-offset:3px}.correction-card select{background:#fff}.correction [hidden]{display:none!important}.pilot-setup{padding:10px 12px;margin:0 0 18px;background:#eef3e9;border:1px solid #c4d1bd;border-radius:12px}.pilot-setup p{margin:3px 0 9px}.pilot-setup p:last-child{margin:9px 0 0;color:#325247}footer{text-align:center;padding:0 18px 20px;color:#42534a;font-size:.87rem;line-height:1.9}footer a{color:#155c47}
+.recitation-return{max-width:750px;margin:0 auto;padding:12px 14px 0}.recitation-return a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:#155c47;font-weight:700}
+.recitation-return+main .correction-card>.correction-selects{grid-template-columns:minmax(0,1fr);max-width:25rem}

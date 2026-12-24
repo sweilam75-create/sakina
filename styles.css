@@ -550,3 +550,7 @@ body:has(#tab-about.active) .app-header :is(.header-ornament,.tagline,.offline-b
 
 @media(max-width:470px){#surahListView .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}#surahListView .seg-btn{min-height:42px;font-size:.89rem}}
 #hizbList .surah-meta{white-space:normal;text-align:left;line-height:1.45}
+
+/* Keep all five navigation labels readable on narrow screens. */
+.bottom-nav .nav-correction{text-decoration:none;white-space:normal;text-align:center}
+@media (max-width:480px){.bottom-nav .nav-btn{font-size:clamp(.67rem,2.85vw,.87rem);white-space:normal;text-align:center}.bottom-nav .nav-icon{flex-shrink:0}}
