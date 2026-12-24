@@ -1,0 +1,38 @@
+.correction{padding:20px 14px 36px;min-height:55vh}
+.correction-card{background:var(--card,#fffdf4);border:1px solid #e1d9c3;border-radius:20px;max-width:750px;margin:0 auto;padding:clamp(16px,4vw,34px);color:#15362d}
+.correction-card h2{margin:0;font-size:clamp(29px,6vw,42px);line-height:1.35;color:#104c3b}
+.correction-eyebrow{margin:0 0 7px;color:#6a603d;font-size:.89rem;font-weight:700}
+.correction-intro{margin:10px 0 20px;line-height:1.65;color:#43554f}
+.correction-selects{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:15px}
+.correction-selects label{display:grid;gap:6px;font-weight:700;min-width:0}
+.correction-selects select{min-width:0;padding:10px 8px;border:1px solid #aebeb1;border-radius:9px;background:#fff;color:#15362d;font:inherit;min-height:43px}
+.correction-verse{border:1px solid #d9e3d6;background:#f6f8ef;padding:10px 14px 13px;border-radius:12px;margin:0 0 16px}
+#correctionVerseLabel{margin:0;color:#466358;font-size:.88rem;font-weight:700}
+.correction-verse-text{margin:5px 0 0;font-family:Amiri,serif;font-size:clamp(23px,5vw,32px);line-height:1.9;overflow-wrap:anywhere}
+.correction-actions{display:flex;flex-wrap:wrap;gap:8px}.correction-actions .btn{min-height:42px}.correction-actions button:disabled{opacity:.55}
+.correction-status{color:#315348;line-height:1.55;margin:12px 0}
+#correctionPlayback{margin-bottom:12px}#correctionPlayback p{margin:0 0 5px;font-weight:700}#correctionAudio{width:100%;max-width:100%}
+.correction-notice{border:1px solid #e7dbb2;background:#fcf4db;border-radius:12px;padding:10px 13px;color:#594820;line-height:1.65}
+.correction-notice p{margin:4px 0}.bottom-nav button[data-tab="tab-correction"]{min-width:0}.bottom-nav button[data-tab="tab-correction"] span{white-space:normal;line-height:1.1;text-align:center}
+@media (max-width:480px){
+  .correction-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .correction-actions .btn{font-size:.83rem;padding:8px 5px;white-space:normal;line-height:1.25}
+}
+.correction [hidden]{display:none!important}
+.tilawa-trial{background:#edf5ef;border:1px solid #cbdfcf;border-radius:14px;padding:.8rem .95rem;margin:.8rem 0}
+.tilawa-trial .correction-status:empty,.tilawa-trial ul:empty{display:none}
+.tilawa-trial ul{padding-inline-start:1.25rem;margin:.55rem 0;line-height:1.7}
+.tilawa-trial mark{background:#fff0ba;color:#392b13;padding:.1rem .22rem;border-radius:4px}
+.tilawa-trial #tilawaAnalyze:disabled{background:#dae7de;color:#4f6958;cursor:default;opacity:1}
+#fatihaReferencePanel label{display:grid;gap:.3rem;margin-top:.65rem;font-size:.91rem}
+#fatihaReferencePanel select{width:100%;max-width:23rem;border-radius:.65rem;border:1px solid #bdd2c3;background:white;color:#194532;padding:.4rem .65rem;font:inherit}
+#fatihaReferencePanel .correction-actions{margin-top:.75rem}
+#fatihaReferencePanel .hint{margin:.55rem 0 0;color:#365045;font-size:.85rem}
+#fatihaReferencePanel button:disabled{opacity:.55;cursor:default}
+#passageResult,#passageManual{margin-top:1rem}
+#passageResult .correction-verse-text{max-height:14rem;overflow:auto;line-height:2.15}
+#passageManual .correction-selects{margin-top:.6rem}
+#passageManual .correction-selects select,#passageReciter{width:100%;min-width:0}
+
+@font-face{font-family:Amiri;src:url(../fonts/AmiriQuran-Regular.ttf)}
+*{box-sizing:border-box}body{margin:0;background:#f5f1e5;font-family:system-ui,sans-serif}.btn{background:#155c47;border:1px solid #155c47;border-radius:10px;padding:.55rem .75rem;color:#fff;font:inherit;cursor:pointer}.btn.ghost{background:#fff;color:#155c47}.btn:disabled{cursor:default}.btn:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #b16b00;outline-offset:3px}.correction-card select{background:#fff}.correction [hidden]{display:none!important}.pilot-setup{padding:10px 12px;margin:0 0 18px;background:#eef3e9;border:1px solid #c4d1bd;border-radius:12px}.pilot-setup p{margin:3px 0 9px}.pilot-setup p:last-child{margin:9px 0 0;color:#325247}footer{text-align:center;padding:0 18px 20px;color:#42534a;font-size:.87rem;line-height:1.9}footer a{color:#155c47}
