@@ -53,7 +53,7 @@ function setupOfflineUX(){
 function toast(msg,ms=2600){const t=$('#toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.add('hidden'),ms);}
 
 function homeRestore(){
-  try{const p=Number(localStorage.getItem('sakinaLastPrintedPage'));$('#homeLastPrinted').textContent=Number.isInteger(p)&&p>=1&&p<=604?`آخر صفحة فتحتها: ${AR(p)}`:'ابدأ القراءة في مصحف المدينة';}catch(e){}
+  try{const p=Number(localStorage.getItem('sakinaLastPrintedPage'));$('#homeLastPrinted').textContent=Number.isInteger(p)&&p>=1&&p<=604?`آخر صفحة فتحتها: ${AR(p)}`:'ابدأ القراءة في المصحف المزخرف';}catch(e){}
 }
 const APP_THEME='sakina-app-theme-v1';
 function homeTheme(){
@@ -187,11 +187,17 @@ function bindUI(){
   });
 }
 /* ---------- mushaf ---------- */
+// Ibn al-Hassar's 20 Madani and 12 disputed, as recorded by al-Suyuti in al-Itqan, type 1.
+// https://shamela.ws/book/11728/37 and https://shamela.ws/book/11728/38
+const MADANI_SURAHS=new Set([2,3,4,5,8,9,24,33,47,48,49,57,58,59,60,62,63,65,66,110]);
+const DISPUTED_SURAHS=new Set([1,13,55,61,64,83,97,98,99,112,113,114]);
 function renderSurahList(list,el,cb){
   el.innerHTML='';
   list.forEach(s=>{
-    const b=document.createElement('button');b.className='surah-item';
-    b.innerHTML=`<span class="surah-num">${AR(s.n)}</span><span class="surah-name">${s.name}</span><span class="surah-meta">${AR(s.ayahs.length)} آية${PAGES?' · ص '+AR(surahStartPage(s.n)):''}</span>`;
+    const b=document.createElement('button');b.type='button';b.className='surah-item surah-index-item';b.dataset.surah=s.n;
+    const kind=DISPUTED_SURAHS.has(s.n)?'disputed':MADANI_SURAHS.has(s.n)?'madani':'makki';
+    const label={disputed:'مختلف فيها',madani:'مدنية',makki:'مكية'}[kind];
+    b.innerHTML=`<span class="surah-num">${AR(s.n)}</span><span class="surah-name">${s.name}</span><span class="surah-meta"><span class="surah-revelation" data-revelation="${kind}">${label}</span><small>${AR(s.ayahs.length)} آية${PAGES?' · ص '+AR(surahStartPage(s.n)):''}</small></span>`;
     b.onclick=()=>cb(s.n);el.appendChild(b);
   });
 }

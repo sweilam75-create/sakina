@@ -1,7 +1,7 @@
 /* A zoomable rendering of the unmodified Hafs printing plates, separate from flexible text. */
 (() => {
   const BASE='data/print/hafs-v1_1_1/', STORE='sakina-print-hafs-v1_1_1', LAST='sakinaLastPrintedPage', PAUSE='sakinaPrintAutoPaused';
-  let manifestPromise, activeLoad, renderId=0, pack, single, page=1, zoom=1, blobUrl='', currentPageBytes=null;
+  let manifestPromise, activeLoad, renderId=0, pack, single, page=1, zoom=1, blobUrl='', currentPageBytes=null, endMatter=0;
   const inView=()=>state.tab==='tab-mushaf'&&!$('#printView').classList.contains('hidden');
   const scale=()=>window.visualViewport?.scale||1;
   const file=p=>new URL(`${BASE}${pad3(p)}.svg.gz`,location.href).href;
@@ -53,6 +53,7 @@
   }
   function clearImage(){
     window.printStudyClear?.();
+    $('#printZoomViewport').classList.add('hidden');
     $('#printArtwork').classList.add('hidden');
     $('#printArtwork').removeAttribute('src');
     if(blobUrl)URL.revokeObjectURL(blobUrl);
@@ -61,6 +62,7 @@
   async function showPage(p,{reset=true,keepAudio=false}={}){
     if(!Number.isInteger(p)||p<1||p>604)return;
     if(!keepAudio)window.printVerseAudioStop?.();
+    showEndControls(0,p);
     if(reset){window.printStudyReset?.();setZoom(1);setTools(false);window.scrollTo({top:0,behavior:'instant'});}
     const id=++renderId;activeLoad?.abort();activeLoad=new AbortController();const signal=activeLoad.signal;
     page=p;updatePrintMark(p);try{localStorage.setItem(LAST,String(p));}catch(e){}
@@ -79,12 +81,36 @@
       if(id!==renderId)return;
       if(source)window.printStudyMap(source);
       currentPageBytes=verified.bytes;
-      art.classList.remove('hidden');status.classList.add('hidden');return true;
+      art.classList.remove('hidden');$('#printZoomViewport').classList.remove('hidden');status.classList.add('hidden');return true;
     }catch(e){
       if(id!==renderId||e.name==='AbortError')return;
       clearImage();status.textContent=navigator.onLine?'تعذّر فتح هذه الصفحة المطبوعة.':'هذه الصفحة المطبوعة ليست محفوظة على الجهاز.';
       $('#printRetry').classList.toggle('hidden',!navigator.onLine);$('#printFallback').classList.remove('hidden');
     }
+  }
+  function showEndControls(section,p){
+    endMatter=section;
+    $('#printEndMatter').classList.toggle('hidden',!section);
+    $('#waqfPage').classList.toggle('hidden',section!==1);
+    $('#khatmPage').classList.toggle('hidden',section!==2);
+    $('#printEndNav').classList.toggle('hidden',!!(!section&&p!==604));
+    $('#printEndBack').classList.toggle('hidden',!section);
+    $('#printEndIndex').classList.toggle('hidden',!section);
+    $('#printEndForward').classList.toggle('hidden',section===2);
+    $('#printEndBack').textContent=section===2?'علامات الوقف':'العودة إلى الصفحة ٦٠٤';
+    $('#printEndForward').textContent=section===1?'دعاء ختم القرآن':'علامات الوقف';
+    for(const sel of ['#printPageNum','#printToolsKey','#printAccessNote'])$(sel).classList.toggle('hidden',!!section);
+    $('#printSheet').classList.toggle('is-postscript',!!section);
+    $('#printSheet').setAttribute('aria-label',section?'ملحق ختام المصحف':'الصفحة المطبوعة');
+  }
+  function showEnd(section){
+    ++renderId;activeLoad?.abort();window.printVerseAudioStop?.();window.printStudyReset?.();clearImage();
+    setZoom(1);setTools(false);
+    for(const sel of ['#printStatus','#printRetry','#printFallback'])$(sel).classList.add('hidden');
+    $('#printPageLabel').textContent='ختام المصحف';
+    showEndControls(section,page);
+    window.scrollTo({top:0,behavior:'instant'});
+    $(section===1?'#waqfTitle':'#khatmTitle').focus({preventScroll:true});
   }
   function pageOf(starts,verse){
     let lo=0,hi=604;
@@ -94,7 +120,7 @@
   window.findPrintedPage=verse=>pageOf(PRINT_STARTS,verse);
   window.initPrintedIndex=async()=>{PRINT_STARTS=(await getManifest()).starts;};
   window.currentPrintedPage=()=>currentPageBytes?page:0;
-  window.openPrintPlaybackPage=p=>inView()&&showPage(p,{keepAudio:true});
+  window.openPrintPlaybackPage=p=>inView()&&!endMatter&&showPage(p,{keepAudio:true});
   function lastPrinted(){
     const last=+localStorage.getItem(LAST);
     return Number.isInteger(last)&&last>0&&last<=604?last:0;
@@ -262,9 +288,19 @@
     window.addEventListener('online',()=>automatic());
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)automatic();});
     conn?.addEventListener?.('change',()=>automatic());
-    const step=d=>{if(page+d>=1&&page+d<=604)showPage(page+d);};
+    const step=d=>{
+      if(endMatter){
+        const target=endMatter+d;
+        if(target===0){showPage(604);sheet.focus({preventScroll:true});}
+        else if(target===1||target===2)showEnd(target);
+      }else if(page===604&&d===1)showEnd(1);
+      else if(page+d>=1&&page+d<=604)showPage(page+d);
+    };
+    $('#printEndBack').onclick=()=>step(-1);
+    $('#printEndForward').onclick=()=>step(1);
+    $('#printEndIndex').onclick=()=>leave(false);
     let start, ignoreClick=0;
-    sheet.onclick=e=>{if(Date.now()>=ignoreClick&&!e.target.closest('button')&&!window.printStudySelect?.(e.clientX,e.clientY))toggle();};
+    sheet.onclick=e=>{if(!endMatter&&Date.now()>=ignoreClick&&!e.target.closest('button,a')&&!window.printStudySelect?.(e.clientX,e.clientY))toggle();};
     sheet.addEventListener('touchstart',e=>{
       const t=e.touches[0];start=e.touches.length===1?{id:t.identifier,x:t.clientX,y:t.clientY,at:performance.now(),drift:0}:null;
     },{passive:true});
@@ -277,7 +313,7 @@
       const origin=start;start=null;if(!origin||e.touches.length)return;
       const t=Array.from(e.changedTouches).find(t=>t.identifier===origin.id);if(!t)return;
       const dx=t.clientX-origin.x,dy=t.clientY-origin.y,travel=Math.max(origin.drift,Math.hypot(dx,dy));
-      if(travel<=9&&performance.now()-origin.at<=350&&e.cancelable&&!e.target.closest('button')){
+      if(!endMatter&&travel<=9&&performance.now()-origin.at<=350&&e.cancelable&&!e.target.closest('button,a')){
         e.preventDefault();ignoreClick=Date.now()+350;if(!window.printStudySelect?.(t.clientX,t.clientY))toggle();return;
       }
       if(zoom>1||scale()>1.02||Math.abs(dx)<54||Math.abs(dx)<Math.abs(dy)*1.55)return;

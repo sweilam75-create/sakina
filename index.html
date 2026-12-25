@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=36">
+<link rel="stylesheet" href="styles.css?v=37">
 </head>
 <body class="home-active">
 
@@ -38,9 +38,9 @@
 <main id="main">
 
   <section id="tab-home" class="tab active sakina-home" aria-labelledby="homeTitle">
-    <div class="home-top"><div><h2 id="homeTitle" tabindex="-1">ماذا تودّ أن تفعل اليوم؟</h2><p>اقرأ من مصحف المدينة، أو انتقل إلى إحدى أدوات التعلّم.</p></div><button id="homeTheme" class="home-theme" type="button" aria-label="تغيير المظهر">المظهر: حسب الجهاز</button></div>
+    <div class="home-top"><div><h2 id="homeTitle" tabindex="-1">ماذا تودّ أن تفعل اليوم؟</h2><p>اقرأ من المصحف المزخرف، أو انتقل إلى إحدى أدوات التعلّم.</p></div><button id="homeTheme" class="home-theme" type="button" aria-label="تغيير المظهر">المظهر: حسب الجهاز</button></div>
     <div class="home-reading" role="group" aria-label="القراءة">
-      <button type="button" class="home-tile home-resume" data-open-tab="tab-mushaf" data-mushaf="resume"><svg class="" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span><strong>متابعة القراءة</strong><small id="homeLastPrinted">افتح مصحف المدينة</small></span></button>
+      <button type="button" class="home-tile home-resume" data-open-tab="tab-mushaf" data-mushaf="resume"><svg class="" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span><strong>متابعة القراءة</strong><small id="homeLastPrinted">افتح المصحف المزخرف</small></span></button>
       <button type="button" class="home-tile" data-open-tab="tab-mushaf" data-mushaf="index"><svg class="" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 7-.5 9 1 2-1.5 5-2 9-1v15c-4-1-7-.5-9 1-2-1.5-5-2-9-1Z"/></svg><span><strong>المصحف</strong><small>فهرس السور والأجزاء والصفحات.</small></span></button>
     </div>
     <div class="home-section-head"><h3>تعلّم وتدبّر</h3><a class="learn-entry" href="learn/hub.html">التعلّم والبحث في الآيات</a></div>
@@ -70,7 +70,7 @@
         <button id="offlineCardBtn" class="btn ghost hidden">إعادة التجهيز</button>
       </div>
       <button id="indexPrintDownloads" class="btn ghost" type="button" aria-haspopup="dialog">تنزيل المصحف دون إنترنت</button>
-      <button id="openPrintIndex" class="print-entry" type="button"><span aria-hidden="true">❖</span><span><strong>متابعة قراءة المصحف</strong><small>مصحف المدينة النبوية</small></span><span aria-hidden="true">‹</span></button>
+      <button id="openPrintIndex" class="print-entry" type="button"><span aria-hidden="true">❖</span><span><strong>متابعة قراءة المصحف</strong><small>المصحف المزخرف · رواية حفص</small></span><span aria-hidden="true">‹</span></button>
       <button id="indexWords" class="btn ghost" type="button">معاني كلمات القرآن</button>
       <div class="jump-row">
         <input id="pageJump" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="رقم الصفحة" placeholder="رقم الصفحة (١–٦٠٤)">
@@ -86,6 +86,7 @@
       </div>
       <div id="segSurah" class="seg-pane">
         <div class="search-wrap"><input id="surahSearch" type="search" placeholder="ابحث عن سورة…" autocomplete="off"></div>
+        <p class="hint surah-revelation-source">المكي والمدني بحسب تقسيم ابن الحصّار المنقول في <a href="https://shamela.ws/book/11728/37">الإتقان في علوم القرآن للسيوطي</a>. «مختلف فيها» تعني أن في تصنيف السورة قولين؛ والتصنيف للسورة، لا لكل آية فيها.</p>
         <div id="surahList" class="surah-list"></div>
       </div>
       <div id="segPages" class="seg-pane hidden">
@@ -119,13 +120,48 @@
         <div class="print-study-actions"><button id="printStudyPick" class="btn ghost" type="button" aria-pressed="false">تفسير آية باللمس</button><button id="printAudioPick" class="btn ghost" type="button" aria-pressed="false">تلاوة آية باللمس</button><button id="printStudyList" class="btn ghost" type="button">قائمة الآيات</button><button id="printWords" class="btn ghost" type="button">معاني الكلمات</button></div>
         <p id="printGestureHint">اسحب للتقليب، وكبّر بإصبعين. المس الصفحة لإخفاء الأدوات.</p>
       </div>
-      <div class="page-head print-head"><span>مصحف المدينة</span><strong id="printPageLabel" aria-live="polite"></strong><span>رواية حفص</span></div>
+      <div class="page-head print-head"><span>المصحف المزخرف</span><strong id="printPageLabel" aria-live="polite"></strong><span>رواية حفص</span></div>
       <div id="printSheet" class="page-sheet print-sheet" tabindex="-1" role="region" aria-label="الصفحة المطبوعة" aria-keyshortcuts="ArrowRight ArrowLeft">
         <div id="printStatus" class="print-status" role="status">جارٍ فتح الصفحة…</div>
-        <div id="printZoomViewport" class="print-zoom-viewport"><div class="print-plate"><img id="printArtwork" class="print-artwork hidden" draggable="false" alt=""><svg id="printSelection" aria-hidden="true" focusable="false"><path id="printSelectionPath"/></svg></div></div>
+        <div id="printZoomViewport" class="print-zoom-viewport hidden"><div class="print-ornate-page"><div class="print-plate"><img id="printArtwork" class="print-artwork hidden" draggable="false" alt=""><svg id="printSelection" aria-hidden="true" focusable="false"><path id="printSelectionPath"/></svg></div></div></div>
         <button id="printRetry" class="btn ghost print-retry hidden" type="button">إعادة المحاولة</button>
         <button id="printFallback" class="btn ghost print-retry hidden" type="button">الصفحات المحفوظة</button>
+      <div id="printEndMatter" class="print-end hidden">
+        <article id="waqfPage" class="mushaf-postscript hidden" aria-labelledby="waqfTitle">
+          <h2 id="waqfTitle" tabindex="-1">علامات الوقف</h2>
+          <dl class="waqf-signs">
+            <div><dt><svg viewBox="0 0 96 56" aria-hidden="true"><use href="art/waqf-signs.svg#stop"/></svg><span class="sr-only">ميم الوقف</span></dt><dd>علامة الوقف اللازم، نحو:<span class="waqf-example" data-example="stop">﴿إِنَّمَا يَسْتَجِيبُ ٱلَّذِينَ يَسْمَعُونَ ۘ وَٱلْمَوْتَىٰ يَبْعَثُهُمُ ٱللَّهُ﴾</span></dd></div>
+            <div><dt><svg viewBox="0 0 96 56" aria-hidden="true"><use href="art/waqf-signs.svg#prefer-stop"/></svg><span class="sr-only">قلى</span></dt><dd>علامة الوقف الجائز مع كون الوقف أولى، نحو:<span class="waqf-example" data-example="prefer-stop">﴿ٱلَّذِينَ ءَامَنُوا۟ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ﴾</span></dd></div>
+            <div><dt><svg viewBox="0 0 96 56" aria-hidden="true"><use href="art/waqf-signs.svg#either"/></svg><span class="sr-only">جيم</span></dt><dd>علامة الوقف الجائز جوازًا مستوي الطرفين، نحو:<span class="waqf-example" data-example="either">﴿نَّحْنُ نَقُصُّ عَلَيْكَ نَبَأَهُم بِٱلْحَقِّ ۚ إِنَّهُمْ فِتْيَةٌ ءَامَنُوا۟ بِرَبِّهِمْ﴾</span></dd></div>
+            <div><dt><svg viewBox="0 0 96 56" aria-hidden="true"><use href="art/waqf-signs.svg#prefer-continue"/></svg><span class="sr-only">صلى</span></dt><dd>علامة الوقف الجائز مع كون الوصل أولى، نحو:<span class="waqf-example" data-example="prefer-continue">﴿فَتَوَكَّلْ عَلَى ٱللَّهِ ۖ إِنَّكَ عَلَى ٱلْحَقِّ ٱلْمُبِينِ﴾</span></dd></div>
+            <div><dt><svg viewBox="0 0 96 56" aria-hidden="true"><use href="art/waqf-signs.svg#paired"/></svg><span class="sr-only">مجموعتان من ثلاث نقاط متعانقتان</span></dt><dd>علامة تعانق الوقف، بحيث إذا وقف على أحد الموضعين لا يصح الوقف على الآخر، نحو:<span class="waqf-example" data-example="paired">﴿ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًۭى لِّلْمُتَّقِينَ﴾</span></dd></div>
+          </dl>
+          <p class="postscript-source">المصدر: <a href="https://archive.org/details/Green-standard-39-1441">مصحف المدينة النبوية، رواية حفص، طبعة ١٤٤١ هـ</a>، مجمع الملك فهد لطباعة المصحف الشريف، ملحق «علامات الوقف»، صفحة «ث».</p>
+        </article>
+        <article id="khatmPage" class="mushaf-postscript hidden" aria-labelledby="khatmTitle">
+          <h2 id="khatmTitle" tabindex="-1">دعاء ختم القرآن الكريم</h2>
+          <p class="postscript-source">من الأدعية التي ذكرها الإمام النووي عقب الختم في <cite>التبيان في آداب حملة القرآن</cite>. ليس هذا نصًّا ثابتًا عن النبي ﷺ يُلتزم عند الختم.</p>
+          <div class="khatm-body">
+            <p>الحمد لله رب العالمين، حمدًا يوافي نعمه، ويكافئ مزيده.</p>
+            <p>اللهم أصلح قلوبنا، وأزل عيوبنا، وتولّنا بالحسنى، وزيّنّا بالتقوى، واجمع لنا خير الآخرة والأولى، وارزقنا طاعتك ما أبقيتنا.</p>
+            <p>اللهم يسّرنا لليسرى، وجنّبنا العسرى، وأعذنا من شرور أنفسنا وسيئات أعمالنا، وأعذنا من عذاب النار، وعذاب القبر، وفتنة المحيا والممات، وفتنة المسيح الدجال.</p>
+            <p>اللهم إنا نسألك الهدى، والتقى، والعفاف، والغنى.</p>
+            <p>اللهم إنا نستودعك أدياننا، وأبداننا، وخواتيم أعمالنا، وأنفسنا وأهلينا، وأحبابنا وسائر المسلمين وجميع ما أنعمت علينا وعليهم من أمور الآخرة والدنيا.</p>
+            <p>اللهم إنا نسألك العفو والعافية في الدين والدنيا والآخرة، واجمع بيننا وبين أحبابنا في دار كرامتك بفضلك ورحمتك.</p>
+            <p>اللهم أصلح ولاة المسلمين، ووفّقهم للعدل في رعاياهم، والإحسان إليهم، والشفقة عليهم، والرفق بهم والاعتناء، وحبّبهم إلى الرعية بمصالحهم، وحبّب الرعية إليهم، ووفّقهم لصراطك المستقيم، والعمل بوظائف دينك القويم.</p>
+            <p>اللهم الطف بعبدك سلطاننا، ووفّقه لمصالح الدنيا والآخرة، وحبّبه إلى رعيته، وحبّب الرعية إليه.</p>
+            <p>اللهم ارحم نفسه وبلاده، وصن أتباعه وأجناده، وانصره على أعداء الدين، وسائر المخالفين، ووفّقه لإزالة المنكرات، وإظهار المحاسن، وأنواع الخيرات وزد الإسلام بسببه ظهورًا، وأعزّه ورعيته إعزازًا باهرًا.</p>
+            <p>اللهم أصلح أحوال المسلمين، وأرخص أسعارهم، وآمنهم في أوطانهم، واقض ديونهم، وعاف مرضاهم، وانصر جيوشهم، وسلّم غيّابهم، وفكّ أسراهم، واشف صدورهم، وأذهب غيظ قلوبهم، وألّف بينهم، واجعل في قلوبهم الإيمان والحكمة، وثبّتهم على ملّة رسولك ﷺ، وأوزعهم أن يوفوا بعهدك الذي عاهدتهم عليه، وانصرهم على عدوك وعدوهم، إله الحق، واجعلنا منهم.</p>
+            <p>اللهم اجعلهم آمرين بالمعروف فاعلين به، ناهين عن المنكر مجتنبين له، محافظين على حدودك، قائمين بطاعتك متناصفين متناصحين.</p>
+            <p>اللهم صنهم في أقوالهم، وأفعالهم، وبارك لهم في جميع أحوالهم.</p>
+            <p>الحمد لله رب العالمين، حمدًا يوافي نعمه، ويكافئ مزيده.</p>
+            <p>اللهم صلّ وسلّم على سيدنا محمد، وعلى آل محمد، كما صلّيت على إبراهيم، وعلى آل إبراهيم، وبارك على محمد، وعلى آل محمد، كما باركت على إبراهيم، في العالمين إنك حميد مجيد.</p>
+          </div>
+          <p class="postscript-source">المصدر: النووي، <cite>التبيان في آداب حملة القرآن</cite>، باب «في آداب القراءة»، فصل «في آداب الختم»، المسألة الرابعة، تحقيق محمد الحجار، دار ابن حزم، ط٤ (١٤١٧ هـ)، ص١٦٠–١٦٢. <a href="https://quranpedia.net/book/25249">النسخة المصوّرة</a> · <a href="https://shamela.ws/book/1969/155">الكتاب في المكتبة الشاملة</a>.</p>
+        </article>
+      </div>
         <p id="printPageNum" class="page-num"></p>
+        <nav id="printEndNav" class="print-end-nav hidden" aria-label="التنقل في ختام المصحف"><button id="printEndBack" class="btn ghost" type="button"></button><button id="printEndForward" class="btn ghost" type="button"></button><button id="printEndIndex" class="btn ghost" type="button">الفهرس</button></nav>
       </div>
       <section id="printAudioBar" class="print-audio hidden" aria-label="تلاوة الآية">
         <strong id="printAudioRef"></strong>
@@ -133,7 +169,8 @@
         <div class="print-audio-actions"><button class="btn ghost" id="printAudioPrev" type="button">الآية السابقة</button><button class="btn ghost" id="printAudioPause" type="button">تشغيل</button><button class="btn ghost" id="printAudioNext" type="button">الآية التالية</button><button class="btn ghost" id="printAudioClose" type="button">إغلاق المشغّل</button></div>
         <p id="printAudioStatus" role="status"></p><audio id="printAudio" preload="none"></audio>
       </section>
-      <p class="print-access-note">المس الصفحة للأدوات. الصفحات المحفوظة تعمل دون إنترنت.</p>
+      <p class="print-edition-credit">لوحات مصحف المدينة: <a href="https://qurancomplex.gov.sa/mushaf-printing">مجمع الملك فهد</a> · الزخرفة: طبعة «الممتازة» للمجمع، عبر <a href="https://github.com/quran-ws/quran-assets/commit/8833082d3b56c0e9042946de09cc1c3e750f6304"><bdi>Quran Assets</bdi></a></p>
+      <p id="printAccessNote" class="print-access-note">المس الصفحة للأدوات. الصفحات المحفوظة تعمل دون إنترنت.</p>
     </section>
   </section>
 
@@ -214,6 +251,7 @@
       <summary>المصادر والتراخيص</summary>
     <ul>
       <li>بيانات فهرس السور والآيات: <a href="https://tanzil.net">مشروع تنزيل (Tanzil)</a>، <a href="https://tanzil.net/docs/text_license">CC BY 3.0</a>.</li>
+      <li>إطار المصحف المزخرف: طبعة «الممتازة»، مجمع الملك فهد لطباعة المصحف الشريف، من <a href="https://github.com/quran-ws/quran-assets/commit/8833082d3b56c0e9042946de09cc1c3e750f6304">Quran Assets، الإصدار المثبّت</a>. الإطار منفصل عن لوحات القرآن، ولم يُعدّل شيء في الرسم أو الضبط أو ترقيم الآيات.</li>
       <li>بدايات الأحزاب: <a href="https://tanzil.net/docs/quran_metadata">بيانات مشروع تنزيل (Tanzil) 1.0</a>، CC BY. استُخرجت بداية كل حزب ورُبطت بصفحتها في مصحف المدينة.</li>
       <li>خط عنوان التطبيق: <a href="fonts/AmiriQuran-OFL.txt">أميري قرآن، SIL OFL 1.1</a>.</li>
       <li>المصحف: <a href="https://qurancomplex.gov.sa/mushaf-printing">مصحف المدينة النبوية، مجمع الملك فهد لطباعة المصحف الشريف</a>، رواية حفص عن عاصم. الخط لعثمان طه، والصفحات المتجهية من <a href="https://quran.ws/blocks/quran-svg/">Quran.ws</a>، إصدار v1.1.1. بيانات تحديد الآيات من Quran.ws، <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="data/print/hafs-v1_1_1/NOTICE.md">إشعار المصدر والحقوق</a>.</li>
@@ -276,8 +314,8 @@
 </dialog>
 <div id="toast" class="toast hidden"></div>
 
-<script src="app.js?v=36" defer></script>
-<script src="print-view.js?v=36" defer></script>
+<script src="app.js?v=37" defer></script>
+<script src="print-view.js?v=37" defer></script>
 <script src="printed-study.js?v=36" defer></script>
 <script src="learn/mushaf-bridge.js" defer></script>
 <script type="module" src="print-audio.mjs?v=36"></script>

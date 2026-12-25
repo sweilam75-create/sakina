@@ -604,3 +604,38 @@ body.home-active{background:var(--home-bg);color:var(--home-ink)}
 .print-audio{position:fixed;z-index:39;bottom:max(6px,env(safe-area-inset-bottom));inset-inline:8px;max-width:510px;margin-inline:auto;padding:7px 9px;border:1px solid var(--mushaf-gold);border-radius:12px;background:var(--paper);color:var(--mushaf-navy);font-size:.83rem;box-shadow:0 3px 16px #161b1730}
 .print-audio strong,.print-audio label{display:inline-block;margin-inline-end:8px}.print-audio select{background:var(--paper);color:inherit;border:1px solid var(--mushaf-gold);border-radius:6px;font:inherit;padding:2px 4px}.print-audio p{margin:2px 0 0}.print-audio p:empty{display:none}.print-audio-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.print-audio-actions .btn{min-height:38px;font-size:.76rem;padding:4px 6px}.print-ayah-links{margin-bottom:8px}.print-ayah-links a{text-decoration:none}
 body:has(#printAudioBar:not(.hidden)) #printView{padding-bottom:158px}
+
+/* The frame is a separate decoration. The plate and its coordinate layer share one box. */
+.reading .print-sheet{padding:6px 4px 8px}
+.print-ornate-page{width:calc(100% * var(--print-zoom,1));aspect-ratio:70.253/100;display:grid;place-items:center;background:#fffdf6 url('art/mumtaza-kfgqpc.svg') center/100% 100% no-repeat;margin-inline-start:0}
+.print-ornate-page .print-plate{width:72.5%;margin:0}
+.print-edition-credit{text-align:center;font-size:.71rem;line-height:1.55;margin:8px 6px 0;color:#42534a}
+.print-edition-credit a{color:#315b48}
+.print-access-note{margin-top:4px}
+.surah-index-item .surah-meta{display:grid;justify-items:end;gap:2px;line-height:1.35}
+.surah-index-item .surah-meta small{font-size:.74rem}
+.surah-revelation{font-size:.73rem;border:1px solid #9ac1ac;border-radius:9px;padding:1px 6px;color:#1c5037;background:#edf6ef}
+.surah-revelation[data-revelation=disputed]{color:#71431b;background:#fcf2df;border-color:#d4b585}
+.surah-revelation-source{font-size:.8rem;text-align:start;line-height:1.65;margin:7px 4px;color:var(--muted)}
+.surah-revelation-source a{color:inherit;font-weight:700;text-decoration:underline}
+.reading .print-sheet.is-postscript{padding:7px;touch-action:pan-y pinch-zoom}
+.mushaf-postscript{padding:clamp(12px,4vw,24px) clamp(8px,3.5vw,22px) 9px;color:#244036;background:#fffcf1;border:1px solid #735832;box-shadow:inset 0 0 0 2px #eddfb6,inset 0 0 0 3px #a58a53;text-align:start}
+.mushaf-postscript h2{margin:0 0 6px;text-align:center;font:700 clamp(1.35rem,6vw,1.8rem)/1.4 'Amiri',serif;color:#194434}
+.waqf-signs{margin:0;font:400 clamp(.985rem,3.85vw,1.18rem)/1.55 'Amiri Quran',serif}
+.waqf-signs>div{display:grid;grid-template-columns:clamp(38px,12vw,52px) minmax(0,1fr);gap:4px;border-bottom:1px solid #e5d6ab;padding:5px 0}
+.waqf-signs>div:last-child{border-bottom:0}
+.waqf-signs dt{margin:0;text-align:center;padding-top:2px}
+.waqf-signs dt svg{width:100%;height:auto;max-height:30px;vertical-align:top;fill:currentColor}
+.waqf-signs dd{margin:0;color:#24352e}
+.waqf-example{display:block;color:#214432;font-size:1.09em;line-height:1.5}
+.postscript-source{font:400 .76rem/1.6 'Tajawal',sans-serif;margin:8px 0 3px;color:#45584d}
+.postscript-source a{color:#235340;text-decoration:underline}
+.khatm-body{font:400 clamp(1.07rem,4.8vw,1.33rem)/1.65 'Amiri Quran',serif;margin:10px 0;color:#24352e}
+.khatm-body p{margin:0 0 9px;padding:0 0 6px;border-bottom:1px solid #ebdfbd}
+.print-end-nav{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:8px 2px 1px}
+.print-end-nav .btn{min-height:44px;padding:6px 9px;border-color:#ae935f;color:#214432;background:#faf3df;font-size:.82rem}
+.waqf-signs .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+/* On the printed reader the sourced frame is the only page ornament. */
+.reading #printSheet::after{content:none}
+.reading #printSheet{box-shadow:0 3px 12px #81663825;border:1px solid #aa9363;background:#fffaf0}
+.reading #printPageNum{font-size:1.1rem;color:#695020;margin-top:2px;padding-top:3px;border-top:0}
