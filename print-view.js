@@ -66,6 +66,8 @@
     if(reset){window.printStudyReset?.();setZoom(1);setTools(false);window.scrollTo({top:0,behavior:'instant'});}
     const id=++renderId;activeLoad?.abort();activeLoad=new AbortController();const signal=activeLoad.signal;
     page=p;updatePrintMark(p);try{localStorage.setItem(LAST,String(p));}catch(e){}
+    const topSurah=QURAN[Math.floor(PRINT_STARTS[p-1]/1000)-1];
+    $('#printSurahTitle').textContent=topSurah?`سورة ${topSurah.name}`:'';
     $('#printPageLabel').textContent=`الصفحة ${AR(p)}`;$('#printPageNum').textContent=`﴿ ${AR(p)} ﴾`;
     $('#printJump').value=AR(p);$('#printRetry').classList.add('hidden');$('#printFallback').classList.add('hidden');
     const status=$('#printStatus');status.classList.remove('hidden');status.textContent='جارٍ فتح الصفحة…';
@@ -107,6 +109,7 @@
     ++renderId;activeLoad?.abort();window.printVerseAudioStop?.();window.printStudyReset?.();clearImage();
     setZoom(1);setTools(false);
     for(const sel of ['#printStatus','#printRetry','#printFallback'])$(sel).classList.add('hidden');
+    $('#printSurahTitle').textContent='';
     $('#printPageLabel').textContent='ختام المصحف';
     showEndControls(section,page);
     window.scrollTo({top:0,behavior:'instant'});

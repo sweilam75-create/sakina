@@ -1,5 +1,5 @@
 // Installed home revision: 9ba5fe4ea22ca20cb10e7efb4ebd0719919d963a831e81ad7d1bbb2fe3d43767
-const SHELL='sakina-shell-v37';
+const SHELL='sakina-shell-v38';
 const HOME_UPDATE=['./','index.html','art/mumtaza-kfgqpc.svg','art/waqf-signs.svg','styles.css','app.js','print-view.js','printed-study.js','print-audio.mjs','verse-audio-source.mjs','learn/mushaf-bridge.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/maskable-192.png','icons/maskable-512.png','icons/apple-touch-icon.png','icons/favicon-32.png','icons/favicon-64.png'];
 const FONTS='sakina-fonts-v1';
 const AUDIO='tilawa-audio-v1';

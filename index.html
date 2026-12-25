@@ -120,7 +120,7 @@
         <div class="print-study-actions"><button id="printStudyPick" class="btn ghost" type="button" aria-pressed="false">تفسير آية باللمس</button><button id="printAudioPick" class="btn ghost" type="button" aria-pressed="false">تلاوة آية باللمس</button><button id="printStudyList" class="btn ghost" type="button">قائمة الآيات</button><button id="printWords" class="btn ghost" type="button">معاني الكلمات</button></div>
         <p id="printGestureHint">اسحب للتقليب، وكبّر بإصبعين. المس الصفحة لإخفاء الأدوات.</p>
       </div>
-      <div class="page-head print-head"><span>المصحف المزخرف</span><strong id="printPageLabel" aria-live="polite"></strong><span>رواية حفص</span></div>
+      <div class="page-head print-head"><span id="printSurahTitle"></span><strong id="printPageLabel" aria-live="polite"></strong><span>رواية حفص</span></div>
       <div id="printSheet" class="page-sheet print-sheet" tabindex="-1" role="region" aria-label="الصفحة المطبوعة" aria-keyshortcuts="ArrowRight ArrowLeft">
         <div id="printStatus" class="print-status" role="status">جارٍ فتح الصفحة…</div>
         <div id="printZoomViewport" class="print-zoom-viewport hidden"><div class="print-ornate-page"><div class="print-plate"><img id="printArtwork" class="print-artwork hidden" draggable="false" alt=""><svg id="printSelection" aria-hidden="true" focusable="false"><path id="printSelectionPath"/></svg></div></div></div>
@@ -315,7 +315,7 @@
 <div id="toast" class="toast hidden"></div>
 
 <script src="app.js?v=37" defer></script>
-<script src="print-view.js?v=37" defer></script>
+<script src="print-view.js?v=38" defer></script>
 <script src="printed-study.js?v=36" defer></script>
 <script src="learn/mushaf-bridge.js" defer></script>
 <script type="module" src="print-audio.mjs?v=36"></script>
