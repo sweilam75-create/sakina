@@ -1,6 +1,6 @@
-// Installed home revision: f67485fea244fab971b6363deed2a7a02edb4890c54fe7ad4921f895e49da1d3
+// Installed home revision: 9ba5fe4ea22ca20cb10e7efb4ebd0719919d963a831e81ad7d1bbb2fe3d43767
 const SHELL='sakina-shell-v34';
-const HOME_UPDATE=['./','index.html','styles.css','app.js','print-view.js'];
+const HOME_UPDATE=['./','index.html','styles.css','app.js','print-view.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/maskable-192.png','icons/maskable-512.png','icons/apple-touch-icon.png','icons/favicon-32.png','icons/favicon-64.png'];
 const FONTS='sakina-fonts-v1';
 const AUDIO='tilawa-audio-v1';
 const PRECACHE=[
@@ -147,3 +147,5 @@ self.addEventListener('fetch',e=>{
     }));
   }
 });
+
+// Refreshed app icon asset revision: 81775373228d
