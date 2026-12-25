@@ -110,7 +110,7 @@ self.addEventListener('fetch',e=>{
   }
 
   if(url.origin===location.origin){
-    if(/\/edition\/hafs39-1441\//.test(url.pathname)){e.respondWith(fetch(e.request));return;}
+    if(/\/edition\/hafs39-1441\//.test(url.pathname))return;
     // Printed pages are cached only after the reader explicitly downloads them.
     if(/\/data\/print\/hafs-v1_1_1\/\d{3}\.svg\.gz$/.test(url.pathname)){
       e.respondWith(fetch(e.request));return;
