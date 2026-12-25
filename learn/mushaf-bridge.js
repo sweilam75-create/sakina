@@ -1,15 +1,5 @@
 (()=>{
  'use strict';
- function connectLesson(){
-  const label=document.querySelector('#previewVerseRef'),link=document.querySelector('#learnCurrentAyah');if(!label||!link)return;
-  function refresh(){
-   const match=label.textContent.match(/^سورة (.+) · الآية ([٠-٩۰-۹0-9]+)$/),n=match&&Number([...match[2]].map(x=>/^[0-9]$/.test(x)?x:x.charCodeAt(0)-(x>='۰'?0x06f0:0x0660)).join(''));
-   const surah=match&&typeof QURAN!=='undefined'&&QURAN.find(x=>x.name===match[1]);
-   if(surah?.ayahs[n-1]){link.href=`learn/hub.html#teacher?ayah=${surah.n}:${n}`;link.hidden=false;}else{link.removeAttribute('href');link.hidden=true;}
-  }
-  new MutationObserver(refresh).observe(label,{childList:true,subtree:true,characterData:true});refresh();
- }
- window.addEventListener('DOMContentLoaded',connectLesson,{once:true});
  const params=new URLSearchParams(location.search), q=params.get('ayah')||'',m=q.match(/^(\d{1,3}):(\d{1,3})$/);if(!m)return;
  const s=Number(m[1]),a=Number(m[2]),id=s*1000+a;
  if(!s||s>114||!a)return;

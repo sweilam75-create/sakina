@@ -2,7 +2,7 @@
 // Map bundle revision: fc6ae279d6781079d4d0ccc9365b17f17f2dc83531245bc78b54036e575b37b7
 const LEARNING='sakina-learning-shell-v1';
 const scope=self.registration.scope;
-const paths=['hub.html','learn.css','app.mjs','core.mjs','data.mjs','phase2-content.mjs','phase3-content.mjs','morph.mjs','words.mjs','morph-v1.json.gz','MAQAM-NOTICE.md','personal.mjs','audio.mjs','mushaf-bridge.js','../data/quran.json','../data/print/hafs-v1_1_1/manifest.json','../data/study/v1/manifest.json','../recitation-pilot/range-sizes.json','../fonts/AmiriQuran-Regular.ttf','../icons/favicon-32.png?v=81775373228d'];
+const paths=['hub.html','learn.css','app.mjs','core.mjs','data.mjs','phase2-content.mjs','phase3-content.mjs','morph.mjs','words.mjs','morph-v1.json.gz','MAQAM-NOTICE.md','personal.mjs','audio.mjs','../verse-audio-source.mjs','mushaf-bridge.js','../data/quran.json','../data/print/hafs-v1_1_1/manifest.json','../data/study/v1/manifest.json','../recitation-pilot/range-sizes.json','../fonts/AmiriQuran-Regular.ttf','../icons/favicon-32.png?v=81775373228d'];
 const shell=new Map(paths.map(p=>{const u=new URL(p,scope);return [u.pathname,u.href];}));
 self.addEventListener('install',e=>e.waitUntil(caches.open(LEARNING).then(c=>c.addAll([...shell.values()].map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));

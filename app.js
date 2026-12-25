@@ -118,7 +118,7 @@ function selectAppTab(tab,{mode,focus=true}={}){
   document.querySelectorAll('.nav-btn[data-tab]').forEach(x=>{const active=x.dataset.tab===tab;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.id===tab));
   document.body.classList.toggle('home-active',tab==='tab-home');
-  if(tab!=='tab-mushaf')window.hidePrintTools?.();
+  if(tab!=='tab-mushaf'){window.hidePrintTools?.();window.printVerseAudioStop?.();}
   document.body.classList.toggle('reading',tab==='tab-mushaf'&&!$('#printView').classList.contains('hidden'));
   if(tab==='tab-home')homeRestore();
   if(tab==='tab-audio')renderListenResume();
@@ -383,6 +383,7 @@ function changeAudioSource(a,src,blobUrl=''){
   $('#seek').value=0;updatePlayerButton(false);
 }
 async function playSurah(r,n,seconds=0){
+  window.printVerseAudioStop?.();
   const a=$('#audio'),turn=++playTurn,url=audioUrl(r,n);
   let cached,blob,unavailable=false;
   try{

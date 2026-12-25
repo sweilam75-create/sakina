@@ -33,7 +33,8 @@
     const hit=await store?.match(url);
     if(hit){try{return await verifiedPage(hit,ref);}catch(e){await store.delete(url);}}
     abortIf(signal);
-    if(!navigator.onLine)throw Error('Page not saved offline');
+    // The Android wrapper serves its packaged resources at this HTTPS origin even in airplane mode.
+    if(!navigator.onLine&&location.origin!=='https://appassets.androidplatform.net')throw Error('Page not saved offline');
     return verifiedPage(await fetch(url,{signal,cache:'no-store'}),ref);
   }
   const formattedSize=bytes=>`${(bytes/1e6).toLocaleString('ar-EG',{maximumFractionDigits:1})} م.ب`;
@@ -57,8 +58,9 @@
     if(blobUrl)URL.revokeObjectURL(blobUrl);
     blobUrl='';currentPageBytes=null;
   }
-  async function showPage(p,{reset=true}={}){
+  async function showPage(p,{reset=true,keepAudio=false}={}){
     if(!Number.isInteger(p)||p<1||p>604)return;
+    if(!keepAudio)window.printVerseAudioStop?.();
     if(reset){window.printStudyReset?.();setZoom(1);setTools(false);window.scrollTo({top:0,behavior:'instant'});}
     const id=++renderId;activeLoad?.abort();activeLoad=new AbortController();const signal=activeLoad.signal;
     page=p;updatePrintMark(p);try{localStorage.setItem(LAST,String(p));}catch(e){}
@@ -77,7 +79,7 @@
       if(id!==renderId)return;
       if(source)window.printStudyMap(source);
       currentPageBytes=verified.bytes;
-      art.classList.remove('hidden');status.classList.add('hidden');
+      art.classList.remove('hidden');status.classList.add('hidden');return true;
     }catch(e){
       if(id!==renderId||e.name==='AbortError')return;
       clearImage();status.textContent=navigator.onLine?'تعذّر فتح هذه الصفحة المطبوعة.':'هذه الصفحة المطبوعة ليست محفوظة على الجهاز.';
@@ -91,6 +93,8 @@
   }
   window.findPrintedPage=verse=>pageOf(PRINT_STARTS,verse);
   window.initPrintedIndex=async()=>{PRINT_STARTS=(await getManifest()).starts;};
+  window.currentPrintedPage=()=>currentPageBytes?page:0;
+  window.openPrintPlaybackPage=p=>inView()&&showPage(p,{keepAudio:true});
   function lastPrinted(){
     const last=+localStorage.getItem(LAST);
     return Number.isInteger(last)&&last>0&&last<=604?last:0;
@@ -109,7 +113,7 @@
     document.body.classList.add('reading');showPage(p);$('#printSheet').focus({preventScroll:true});
   }
   function leave(saved=false,focus=true){
-    window.printStudyReset?.();setTools(false);++renderId;activeLoad?.abort();clearImage();$('#printView').classList.add('hidden');
+    window.printVerseAudioStop?.();window.printStudyReset?.();setTools(false);++renderId;activeLoad?.abort();clearImage();$('#printView').classList.add('hidden');
     $('#surahListView').classList.remove('hidden');document.body.classList.remove('reading');if(PRINT_STARTS.length)renderMarks();
     if(saved)$('#surahListView [data-seg="segSaved"]').click();
     else if($('#surahListView [data-seg="segSaved"]').classList.contains('active'))window.renderSavedPages();

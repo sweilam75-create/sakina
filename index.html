@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=35">
+<link rel="stylesheet" href="styles.css?v=36">
 </head>
 <body class="home-active">
 
@@ -116,17 +116,23 @@
           <button id="printZoomReset" class="btn ghost" type="button">ملء العرض</button>
           <button id="printZoomOut" class="btn ghost" type="button" aria-label="تصغير الصفحة">−</button>
         </div>
-        <div class="print-study-actions"><button id="printStudyPick" class="btn ghost" type="button" aria-pressed="false">تفسير آية باللمس</button><button id="printStudyList" class="btn ghost" type="button">قائمة الآيات</button><button id="printWords" class="btn ghost" type="button">معاني الكلمات</button></div>
+        <div class="print-study-actions"><button id="printStudyPick" class="btn ghost" type="button" aria-pressed="false">تفسير آية باللمس</button><button id="printAudioPick" class="btn ghost" type="button" aria-pressed="false">تلاوة آية باللمس</button><button id="printStudyList" class="btn ghost" type="button">قائمة الآيات</button><button id="printWords" class="btn ghost" type="button">معاني الكلمات</button></div>
         <p id="printGestureHint">اسحب للتقليب، وكبّر بإصبعين. المس الصفحة لإخفاء الأدوات.</p>
       </div>
       <div class="page-head print-head"><span>مصحف المدينة</span><strong id="printPageLabel" aria-live="polite"></strong><span>رواية حفص</span></div>
       <div id="printSheet" class="page-sheet print-sheet" tabindex="-1" role="region" aria-label="الصفحة المطبوعة" aria-keyshortcuts="ArrowRight ArrowLeft">
         <div id="printStatus" class="print-status" role="status">جارٍ فتح الصفحة…</div>
-        <div id="printZoomViewport" class="print-zoom-viewport"><img id="printArtwork" class="print-artwork hidden" draggable="false" alt=""></div>
+        <div id="printZoomViewport" class="print-zoom-viewport"><div class="print-plate"><img id="printArtwork" class="print-artwork hidden" draggable="false" alt=""><svg id="printSelection" aria-hidden="true" focusable="false"><path id="printSelectionPath"/></svg></div></div>
         <button id="printRetry" class="btn ghost print-retry hidden" type="button">إعادة المحاولة</button>
         <button id="printFallback" class="btn ghost print-retry hidden" type="button">الصفحات المحفوظة</button>
         <p id="printPageNum" class="page-num"></p>
       </div>
+      <section id="printAudioBar" class="print-audio hidden" aria-label="تلاوة الآية">
+        <strong id="printAudioRef"></strong>
+        <label>القارئ <select id="printAudioVoice"><option value="husary">محمود خليل الحصري</option><option value="minshawi">محمد صديق المنشاوي</option></select></label>
+        <div class="print-audio-actions"><button class="btn ghost" id="printAudioPrev" type="button">الآية السابقة</button><button class="btn ghost" id="printAudioPause" type="button">تشغيل</button><button class="btn ghost" id="printAudioNext" type="button">الآية التالية</button><button class="btn ghost" id="printAudioClose" type="button">إغلاق المشغّل</button></div>
+        <p id="printAudioStatus" role="status"></p><audio id="printAudio" preload="none"></audio>
+      </section>
       <p class="print-access-note">المس الصفحة للأدوات. الصفحات المحفوظة تعمل دون إنترنت.</p>
     </section>
   </section>
@@ -210,7 +216,7 @@
       <li>بيانات فهرس السور والآيات: <a href="https://tanzil.net">مشروع تنزيل (Tanzil)</a>، <a href="https://tanzil.net/docs/text_license">CC BY 3.0</a>.</li>
       <li>بدايات الأحزاب: <a href="https://tanzil.net/docs/quran_metadata">بيانات مشروع تنزيل (Tanzil) 1.0</a>، CC BY. استُخرجت بداية كل حزب ورُبطت بصفحتها في مصحف المدينة.</li>
       <li>خط عنوان التطبيق: <a href="fonts/AmiriQuran-OFL.txt">أميري قرآن، SIL OFL 1.1</a>.</li>
-      <li>المصحف: <a href="https://qurancomplex.gov.sa/mushaf-printing">مصحف المدينة النبوية، مجمع الملك فهد لطباعة المصحف الشريف</a>، رواية حفص عن عاصم. الخط لعثمان طه، والصفحات المتجهية من <a href="https://quran.ws/blocks/quran-svg/">Quran.ws</a>.</li>
+      <li>المصحف: <a href="https://qurancomplex.gov.sa/mushaf-printing">مصحف المدينة النبوية، مجمع الملك فهد لطباعة المصحف الشريف</a>، رواية حفص عن عاصم. الخط لعثمان طه، والصفحات المتجهية من <a href="https://quran.ws/blocks/quran-svg/">Quran.ws</a>، إصدار v1.1.1. بيانات تحديد الآيات من Quran.ws، <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="data/print/hafs-v1_1_1/NOTICE.md">إشعار المصدر والحقوق</a>.</li>
       <li>التفاسير الخمسة: <a href="https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data">مركز تفسير للدراسات القرآنية</a> (<a href="https://tafsir.net">tafsir.net</a>)، <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. حُوّلت إلى نص وعُبئت بحسب السورة دون إضافة تفسير.</li>
       <li>أسباب النزول للواحدي وغريب القرآن لابن الهائم: <a href="https://quranpedia.net">الموسوعة القرآنية</a>، نسخة 2026-12-16. <a href="https://quranpedia.net/dumps/LICENSE.md">رخصة البيانات</a>.</li>
       <li>التلاوات: <a href="https://mp3quran.net/ar">المكتبة الصوتية للقرآن الكريم</a>.</li>
@@ -251,6 +257,7 @@
   <header class="sheet-head"><span class="sheet-handle" aria-hidden="true"></span><div class="sheet-title-row"><div><p class="sheet-eyebrow" id="previewVerseRef"></p><h2 id="printStudyTitle">تفسير الآية</h2><a id="learnCurrentAyah" class="btn ghost" hidden>علّمني هذه الآية</a></div><button class="close-sheet" aria-label="إغلاق" type="button">×</button></div></header>
   <div class="sheet-body">
     <p id="previewVerse" class="study-verse"></p>
+    <div class="print-study-actions print-ayah-links"><button class="btn ghost" id="printPlaySelected" type="button">استمع للآية</button><a class="btn ghost" id="printReflectSelected">التدبر</a></div>
     <div class="preview-tabs" id="previewBooks" role="group" aria-label="خيارات التفسير"><button type="button" data-book="m">الميسّر</button><button type="button" data-book="k">ابن كثير</button><button type="button" data-book="t">الطبري</button><button type="button" data-book="b">البغوي</button><button type="button" data-book="s">السعدي</button><button type="button" data-book="asbab" id="previewAsbab" class="hidden">أسباب النزول</button></div>
     <div id="previewExplanation" class="study-text" aria-live="polite"></div>
     <p id="previewStudyCredit" class="hint"></p>
@@ -269,9 +276,10 @@
 </dialog>
 <div id="toast" class="toast hidden"></div>
 
-<script src="app.js?v=35" defer></script>
-<script src="print-view.js?v=35" defer></script>
-<script src="printed-study.js?v=33" defer></script>
+<script src="app.js?v=36" defer></script>
+<script src="print-view.js?v=36" defer></script>
+<script src="printed-study.js?v=36" defer></script>
 <script src="learn/mushaf-bridge.js" defer></script>
+<script type="module" src="print-audio.mjs?v=36"></script>
 </body>
 </html>

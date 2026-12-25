@@ -6,7 +6,7 @@
  const verse=n=>QURAN[Math.floor(n/1000)-1]?.ayahs[n%1000-1];
  const surahFile=n=>`${pad3(Math.floor(n/1000))}.json.gz`;
  const absolute=name=>new URL(base+name,location.href).href;
- let paths=[],viewBox=[],selected=0,pick=false,manifest,pack=null,queryEpoch=0,bookEpoch=0;
+ let paths=[],viewBox=[],selected=0,pick='',manifest,pack=null,queryEpoch=0,bookEpoch=0;
  let recent={}, glossary;
  const pending=new Map();
  const clean=s=>normT(s).replace(/[\p{M}ـ]/gu,'').replace(/[^\p{L}\s]/gu,' ').trim().replace(/\s+/g,' ');
@@ -35,7 +35,7 @@
    if(signal?.aborted)throw new DOMException('Aborted','AbortError');
    const hit=await c?.match(url);
    if(hit){try{return await checkedBytes(hit,entry);}catch(e){await c.delete(url);}}
-   if(!navigator.onLine)throw Error('Not saved offline');
+   if(!navigator.onLine&&location.origin!=='https://appassets.androidplatform.net')throw Error('Not saved offline');
    const bytes=await checkedBytes(await fetch(url,{cache:'no-store',signal}),entry);
    if(c){try{await c.put(url,new Response(bytes,{headers:{'Content-Type':'application/gzip'}}));}catch(e){if(strictCache)throw e;}}
    return bytes;
@@ -56,22 +56,31 @@
    const a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';a.className='study-source-link';host.append(a);
  }
  const dataError=()=>navigator.onLine?'تعذّر تحميل البيانات. أغلق اللوحة وحاول مجددًا.':'هذا المحتوى غير محفوظ على الجهاز. نزّل حزمة الدراسة عندما يتوفر اتصال.';
- function setPick(v){pick=v;document.body.classList.toggle('print-study-pick',v);$('#printStudyPick').setAttribute('aria-pressed',String(v));}
- window.printStudyReset=()=>setPick(false);
- window.printStudyClear=()=>{paths=[];viewBox=[];setPick(false);};
+ function setPick(v){pick=v;document.body.classList.toggle('print-study-pick',!!v);$('#printStudyPick').setAttribute('aria-pressed',String(v==='study'));$('#printAudioPick').setAttribute('aria-pressed',String(v==='audio'));}
+ window.printStudyReset=()=>setPick('');
+ window.printStudyClear=()=>{paths=[];viewBox=[];setPick('');window.printHighlightVerse(0);};
  window.printStudyMap=source=>{
    const svg=new DOMParser().parseFromString(source,'image/svg+xml').documentElement;
-   viewBox=(svg.getAttribute('viewBox')||'').split(/[\s,]+/).map(Number);
-   paths=[...svg.querySelectorAll('path.ayahPolygon')].filter(e=>/^\d{6}$/.test(e.getAttribute('number')||'')&&verse(+e.getAttribute('number'))&&/^[MLZ\d\s.,-]+$/i.test(e.getAttribute('d')||'')).map(e=>({n:+e.getAttribute('number'),p:new Path2D(e.getAttribute('d'))}));
+   viewBox=(svg.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
+   if(viewBox.length!==4||!viewBox.every(Number.isFinite)||viewBox[2]<=0||viewBox[3]<=0){viewBox=[];paths=[];return;}
+   $('#printSelection').setAttribute('viewBox',viewBox.join(' '));
+   paths=[...svg.querySelectorAll('path.ayahPolygon')].filter(e=>/^\d{6}$/.test(e.getAttribute('number')||'')&&verse(+e.getAttribute('number'))&&/^[MLZ\d\s.,-]+$/i.test(e.getAttribute('d')||'')).map(e=>{const d=e.getAttribute('d');return {n:+e.getAttribute('number'),p:new Path2D(d),d};});
+ };
+ window.printHighlightVerse=(n,playing=false,reveal=false)=>{
+   const hit=paths.find(x=>x.n===n),svg=$('#printSelection'),path=$('#printSelectionPath');
+   path.setAttribute('d',hit?.d||'');svg.classList.toggle('is-playing',!!hit&&playing);
+   if(hit&&reveal){const rect=path.getBoundingClientRect(),bar=$('#printAudioBar').getBoundingClientRect();if(rect.bottom>bar.top-12||rect.top<16)window.scrollBy(0,rect.top-innerHeight/3);}
+   return !!hit;
  };
  window.printStudySelect=(x,y)=>{
    if(!pick||!paths.length||viewBox.length!==4)return false;
    const r=$('#printArtwork').getBoundingClientRect();
-   if(x<r.left||x>r.right||y<r.top||y>r.bottom)return false;
+   if(!r.width||!r.height||x<r.left||x>r.right||y<r.top||y>r.bottom)return false;
    const [l,t,w,h]=viewBox;
    const match=paths.find(({p})=>context.isPointInPath(p,l+(x-r.left)*w/r.width,t+(y-r.top)*h/r.height));
    if(!match){toast('المس نص الآية مباشرة');return true;}
-   setPick(false);openVerse(match.n);return true;
+   if(pick==='audio'){const notice=$('#toast');if(notice.textContent==='المس الآية التي تريد سماعها')notice.classList.add('hidden');window.printVersePlay?.(match.n);return true;}
+   setPick('');openVerse(match.n);return true;
  };
  async function renderBook(book){
    const n=selected,current=++bookEpoch,body=$('#previewExplanation'),credit=$('#previewStudyCredit');
@@ -97,7 +106,8 @@
  }
  function openVerse(n){
    if(!verse(n))return;
-   selected=n;$('#previewVerseRef').textContent=ref(n);$('#previewVerse').textContent=verse(n);
+   window.printVerseAudioStop?.();window.printHighlightVerse(n);
+   selected=n;const id=`${Math.floor(n/1000)}:${n%1000}`;$('#learnCurrentAyah').href=`learn/hub.html#teacher?ayah=${id}`;$('#learnCurrentAyah').hidden=false;$('#printReflectSelected').href=`learn/hub.html#notes?ayah=${id}`;$('#previewVerseRef').textContent=ref(n);$('#previewVerse').textContent=verse(n);
    $('#previewAsbab').classList.add('hidden');$('#printStudyDialog').showModal();renderBook('m');
  }
  async function renderWords(){
@@ -158,11 +168,16 @@
  window.addEventListener('DOMContentLoaded',()=>{
    $('#printStudyPick').onclick=()=>{
      if(!paths.length){toast('افتح صفحة محفوظة أو متاحة أولًا.');return;}
-     setPick(true);window.hidePrintTools?.();toast('المس الآية التي تريد تفسيرها');
+     setPick('study');window.hidePrintTools?.();toast('المس الآية التي تريد تفسيرها');
    };
+   $('#printAudioPick').onclick=()=>{
+     if(!paths.length||!window.printVersePlay){toast('افتح صفحة متاحة أولًا ثم جرّب مجددًا.');return;}
+     setPick('audio');window.hidePrintTools?.();toast('المس الآية التي تريد سماعها');
+   };
+   $('#printPlaySelected').onclick=()=>{if(!selected||!window.printVersePlay)return;$('#printStudyDialog').close();window.printVersePlay(selected);};
    $('#printStudyList').onclick=()=>{
      const picker=$('#printStudyPicker'),host=$('#printStudyVerseChoices');host.replaceChildren();
-     window.hidePrintTools?.();setPick(false);
+     window.hidePrintTools?.();setPick('');
      for(const n of new Set(paths.map(p=>p.n))){
        const b=document.createElement('button');b.type='button';b.className='surah-item';
        const label=document.createElement('small');label.textContent=ref(n);
@@ -182,6 +197,6 @@
    window.addEventListener('offline',()=>{if($('#studyPackDialog').open&&!pack)packState();});
    $('#previewBooks').onclick=e=>{const book=e.target.closest('[data-book]')?.dataset.book;if(book)renderBook(book);};
    for(const id of ['printStudyDialog','printWordsDialog','printStudyPicker','studyPackDialog'])$('#'+id+' .close-sheet').onclick=()=>$('#'+id).close();
-   document.addEventListener('keydown',e=>{if(e.key==='Escape')setPick(false);});
+   document.addEventListener('keydown',e=>{if(e.key==='Escape')setPick('');});
  });
 })();

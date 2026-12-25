@@ -1,24 +1,5 @@
-import {AUDIO_KEY} from './personal.mjs';
 import {verseId} from './core.mjs';
-const dirs={husary:'Husary_128kbps',minshawi:'Minshawy_Murattal_128kbps'};
-const names={husary:'محمود خليل الحصري',minshawi:'محمد صديق المنشاوي'};
-const pad=n=>String(n).padStart(3,'0');
-const urlFor=(voice,row)=>`https://cdn.mp3quran.net/verse/data/${dirs[voice]}/${pad(row.s)}${pad(row.a)}.mp3`;
-const oldAudio='sakina-tilawa-pilot-audio-v1';
-let catalog;
-const loadCatalog=()=>catalog||=(fetch('../recitation-pilot/range-sizes.json',{credentials:'omit'}).then(r=>{if(!r.ok)throw Error('catalog');return r.json();}).catch(e=>{catalog=null;throw e;}));
-async function verseBytes(voice,row,{signal,save=false,progress}={}){
- const sizes=await loadCatalog(),length=sizes[voice]?.[pad(row.s)]?.[pad(row.a)],url=urlFor(voice,row);
- if(!Number.isSafeInteger(length)||length<200||length>11000000)throw Error('ref');
- async function checked(res){if(!res?.ok||!res.headers.get('content-type')?.includes('audio/mpeg'))return null;const a=await res.arrayBuffer();return a.byteLength===length?a:null;}
- const local=await caches.open(AUDIO_KEY).catch(()=>null),prior=await caches.keys().then(keys=>keys.includes(oldAudio)?caches.open(oldAudio):null).catch(()=>null);
- const ours=await checked(await local?.match(url));if(ours)return ours;
- const old=await checked(await prior?.match(url));
- if(save){if(!local)throw Error('cache');const existing=(await local.keys()).length;if(existing>=200)throw Error('limit');const q=await navigator.storage?.estimate?.().catch(()=>null);if(q?.quota&&q.quota-q.usage<length*1.2)throw Error('quota');}
- const bytes=old||await checked(await fetch(url,{method:'GET',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal}));if(!bytes)throw Error('network');
- if(save){signal?.throwIfAborted();await local.put(url,new Response(bytes,{headers:{'Content-Type':'audio/mpeg'}}));progress?.();}
- return bytes;
-}
+import {names,verseBytes} from '../verse-audio-source.mjs';
 export function advanceRecitation(state){
  const {from,to,ayah,mode,count,pass}=state;
  if(mode==='verse'&&pass<count)return {...state,pass:pass+1};
