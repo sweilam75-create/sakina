@@ -108,13 +108,14 @@
     $('#surahListView').classList.add('hidden');$('#printView').classList.remove('hidden');
     document.body.classList.add('reading');showPage(p);$('#printSheet').focus({preventScroll:true});
   }
-  function leave(saved=false){
+  function leave(saved=false,focus=true){
     window.printStudyReset?.();setTools(false);++renderId;activeLoad?.abort();clearImage();$('#printView').classList.add('hidden');
     $('#surahListView').classList.remove('hidden');document.body.classList.remove('reading');if(PRINT_STARTS.length)renderMarks();
     if(saved)$('#surahListView [data-seg="segSaved"]').click();
     else if($('#surahListView [data-seg="segSaved"]').classList.contains('active'))window.renderSavedPages();
-    window.scrollTo({top:0,behavior:'instant'});(saved?$('#surahListView [data-seg="segSaved"]'):$('#openPrintIndex')).focus({preventScroll:true});
+    window.scrollTo({top:0,behavior:'instant'});if(focus)(saved?$('#surahListView [data-seg="segSaved"]'):$('#openPrintIndex')).focus({preventScroll:true});
   }
+  window.openMushafIndex=(focus=true)=>{if(inView())leave(false,focus);};
   const saveStatus=text=>$('#printSaveStatus').textContent=text;
   function buttonState({saved=false,have=0,total=0}={}){
     $('#printSavePage').classList.toggle('hidden',!downloadPage);

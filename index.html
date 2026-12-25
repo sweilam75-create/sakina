@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>سكينة — القرآن الكريم والأذكار</title>
 <meta name="description" content="تطبيق مجاني للقرآن الكريم: قراءة دون إنترنت، تلاوات بصوت كبار القراء، وأذكار الصباح والمساء وقبل النوم.">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0b5d3b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -15,14 +16,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=33">
+<link rel="stylesheet" href="styles.css?v=35">
 </head>
-<body>
+<body class="home-active">
 
 <header class="app-header">
   <h1 id="appTitle" class="wordmark">سَكِينَة</h1>
   <div class="header-ornament">✦ ۞ ✦</div>
-  <p class="tagline">القرآن الكريم والأذكار — يعمل دون إنترنت</p>
+  <p class="tagline">المصحف والتعلّم والأذكار</p>
   <div id="offlineBadge" class="offline-badge hidden">✓ التطبيق جاهز دون إنترنت</div>
 </header>
 
@@ -36,13 +37,34 @@
 
 <main id="main">
 
+  <section id="tab-home" class="tab active sakina-home" aria-labelledby="homeTitle">
+    <div class="home-top"><div><h2 id="homeTitle" tabindex="-1">ماذا تودّ أن تفعل اليوم؟</h2><p>اقرأ من مصحف المدينة، أو انتقل إلى إحدى أدوات التعلّم.</p></div><button id="homeTheme" class="home-theme" type="button" aria-label="تغيير المظهر">المظهر: حسب الجهاز</button></div>
+    <div class="home-reading" role="group" aria-label="القراءة">
+      <button type="button" class="home-tile home-resume" data-open-tab="tab-mushaf" data-mushaf="resume"><svg class="" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span><strong>متابعة القراءة</strong><small id="homeLastPrinted">افتح مصحف المدينة</small></span></button>
+      <button type="button" class="home-tile" data-open-tab="tab-mushaf" data-mushaf="index"><svg class="" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15M3 4c4-1 7-.5 9 1 2-1.5 5-2 9-1v15c-4-1-7-.5-9 1-2-1.5-5-2-9-1Z"/></svg><span><strong>المصحف</strong><small>فهرس السور والأجزاء والصفحات.</small></span></button>
+    </div>
+    <div class="home-section-head"><h3>تعلّم وتدبّر</h3><a class="learn-entry" href="learn/hub.html">التعلّم والبحث في الآيات</a></div>
+    <nav class="home-grid" aria-label="أقسام التعلّم">
+      <a class="home-tile" href="learn/hub.html#teacher"><svg class="" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v13H9l-5 4z M9 9h6m-6 4h4"/></svg><span><strong>المعلم القرآني الذكي</strong><small>أدوات لفهم الآية والرجوع إلى مصادرها.</small></span></a>
+      <a class="home-tile" href="learn/hub.html#map"><svg class="" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14m6-12v14"/></svg><span><strong>خريطة السور</strong><small>تصفّح موضوعات السورة ومقاطعها.</small></span></a>
+      <a class="home-tile" href="learn/hub.html#words"><svg class="" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14M5 10h14M5 15h9M5 20h6"/></svg><span><strong>كنوز الكلمات</strong><small>معاني الألفاظ وعائلات الجذور.</small></span></a>
+      <a class="home-tile" href="learn/hub.html#library"><svg class="" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h4v14H4z m6 0h4v14h-4z m5 1 3-1 3 13-3 1z"/></svg><span><strong>مكتبة التفسير</strong><small>اقرأ في خمسة تفاسير مرتبطة بالآيات.</small></span></a>
+      <a class="home-tile" href="learn/hub.html#audio"><svg class="" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15v-3a9 9 0 0 1 18 0v3M3 14h4v5H3z m14 0h4v5h-4z"/></svg><span><strong>استماع الآيات</strong><small>استمع واحفظ مقاطعك وكرّرها.</small></span></a>
+      <a class="home-tile" href="learn/hub.html#notes"><svg class="" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5z m4-16v16m3-11h4m-4 4h4"/></svg><span><strong>دفتر التدبر</strong><small>اكتب ملاحظاتك الخاصة واحفظها على جهازك.</small></span></a>
+      <a class="home-tile" href="learn/hub.html#journey"><svg class="" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16v-3m5 3V8m5 8V4"/></svg><span><strong>رحلتي مع القرآن</strong><small>تابع قراءتك وتعلّمك وضع أهدافًا تناسبك.</small></span></a>
+      <button type="button" class="home-tile" data-open-tab="tab-audio"><svg class="" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15v-3a9 9 0 0 1 18 0v3M3 14h4v5H3z m14 0h4v5h-4z"/></svg><span><strong>تلاوة السور</strong><small>اختر القارئ واستمع إلى السورة كاملة.</small></span></button>
+    </nav>
+    <p class="home-offline">الصفحات والمقاطع المحفوظة متاحة دون اتصال. قد يحتاج تفسير أو تسجيل جديد إلى الإنترنت.</p>
+  </section>
+
   <!-- ====== المصحف ====== -->
-  <section id="tab-mushaf" class="tab active">
+  <section id="tab-mushaf" class="tab" aria-label="المصحف">
     <div id="printAutoStatus" class="print-auto-status hidden">
       <span id="printAutoText" role="status" aria-live="polite"></span>
       <button id="printAutoAction" class="btn ghost hidden" type="button"></button>
     </div>
     <div id="surahListView">
+      <h2 id="mushafTitle" tabindex="-1">فهرس المصحف</h2>
       <div id="offlineCard" class="offline-card hidden">
         <span id="offlineCardText" class="oc-text">جارٍ تجهيز نسخة دون إنترنت…</span>
         <button id="offlineCardBtn" class="btn ghost hidden">إعادة التجهيز</button>
@@ -110,7 +132,12 @@
   </section>
 
   <!-- ====== التلاوات ====== -->
-  <section id="tab-audio" class="tab">
+  <section id="tab-audio" class="tab" aria-labelledby="fullAudioTitle">
+    <h2 id="fullAudioTitle" tabindex="-1">تلاوة السور</h2>
+    <div id="fullAudioResume" class="audio-resume hidden">
+      <div><strong id="fullAudioResumeTitle"></strong><small id="fullAudioResumePosition"></small></div>
+      <button id="fullAudioResumePlay" type="button" class="btn ghost" aria-describedby="fullAudioResumePosition">استأنف الاستماع</button>
+    </div>
     <div id="reciterView">
       <p class="hint">اختر القارئ، ثم السورة للاستماع مباشرة أو التنزيل للاستماع دون إنترنت.</p>
       <div id="reciterList" class="reciter-list"></div>
@@ -127,10 +154,10 @@
       <div id="audioSurahList" class="surah-list"></div>
     </div>
     <div id="playerBar" class="player-bar hidden">
-      <button id="playPause" class="play-btn">⏸</button>
+      <button id="playPause" type="button" class="play-btn" aria-label="تشغيل التلاوة">▶</button>
       <div class="player-info">
         <div id="playerTitle" class="player-title"></div>
-        <input id="seek" type="range" min="0" max="1000" value="0">
+        <input id="seek" type="range" min="0" max="1000" value="0" aria-label="موضع الاستماع">
       </div>
     </div>
     <audio id="audio" preload="none"></audio>
@@ -170,6 +197,13 @@
       <p>يُنزَّل المصحف كاملًا تلقائيًا عند فتح التطبيق وهو متصل، ويفضّل استخدام الواي فاي (حوالي ٩٧ ميجابايت). عند اكتمال التنزيل تقرأ كل الصفحات دون إنترنت. تتاح الأذكار بعد تجهيز التطبيق، وللاستماع دون إنترنت نزّل التلاوات التي تريدها. يمكن تنزيل حزمة الدراسة بشكل منفصل.</p>
       <button type="button" class="btn ghost" id="aboutStudyPack">تنزيل التفسير ومعاني الكلمات</button>
     </section>
+    <details class="about-card" id="aboutPrivacy">
+      <summary>الخصوصية والتخزين على جهازك</summary>
+      <p>لا يحتاج سكينة إلى حساب. موضع القراءة والعلامات والمفضلة ودفتر التدبر وتقدّم الدراسة تُحفَظ في مساحة هذا المتصفح على جهازك. لا يزامنها سكينة ولا يرسل محتوى الملاحظات أو أسئلتك إلى خدمة خارجية.</p>
+      <p>يطلب قسم تصويب التلاوة إذن الميكروفون عندما تبدأ التسجيل. يعالج التطبيق المقطع على جهازك، دون إرساله إلى خادم. يمكنك حذف التسجيل من صفحة التصويب. يمكنك أيضًا القراءة والدراسة دون إذن الميكروفون.</p>
+      <p>عند الاتصال، يستقبل مضيف الموقع الطلبات المعتادة اللازمة لفتح التطبيق. يستقبل مزوّد التلاوات طلبات البث والتنزيل، وقد يطلب المتصفح خطوط العرض من Google. فتح رابط مصدر ينقلك إلى موقعه.</p>
+      <p>يمكنك تصدير نسخة من بيانات الدراسة من «رحلتي مع القرآن». لا يشمل ذلك التسجيلات أو جميع بيانات المصحف والتلاوات. مسح بيانات هذا الموقع في المتصفح يزيل البيانات والتنزيلات الموجودة فيه على هذا الجهاز؛ صدّر ما تريد الاحتفاظ به أولًا.</p>
+    </details>
     <details class="about-card about-sources">
       <summary>المصادر والتراخيص</summary>
     <ul>
@@ -177,7 +211,7 @@
       <li>بدايات الأحزاب: <a href="https://tanzil.net/docs/quran_metadata">بيانات مشروع تنزيل (Tanzil) 1.0</a>، CC BY. استُخرجت بداية كل حزب ورُبطت بصفحتها في مصحف المدينة.</li>
       <li>خط عنوان التطبيق: <a href="fonts/AmiriQuran-OFL.txt">أميري قرآن، SIL OFL 1.1</a>.</li>
       <li>المصحف: <a href="https://qurancomplex.gov.sa/mushaf-printing">مصحف المدينة النبوية، مجمع الملك فهد لطباعة المصحف الشريف</a>، رواية حفص عن عاصم. الخط لعثمان طه، والصفحات المتجهية من <a href="https://quran.ws/blocks/quran-svg/">Quran.ws</a>.</li>
-      <li>التفاسير الخمسة: <a href="https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data">مركز تفسير للدراسات القرآنية</a>، <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. حُوّلت إلى نص وعُبئت بحسب السورة دون إضافة تفسير.</li>
+      <li>التفاسير الخمسة: <a href="https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data">مركز تفسير للدراسات القرآنية</a> (<a href="https://tafsir.net">tafsir.net</a>)، <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. حُوّلت إلى نص وعُبئت بحسب السورة دون إضافة تفسير.</li>
       <li>أسباب النزول للواحدي وغريب القرآن لابن الهائم: <a href="https://quranpedia.net">الموسوعة القرآنية</a>، نسخة 2026-12-16. <a href="https://quranpedia.net/dumps/LICENSE.md">رخصة البيانات</a>.</li>
       <li>التلاوات: <a href="https://mp3quran.net/ar">المكتبة الصوتية للقرآن الكريم</a>.</li>
     </ul>
@@ -187,7 +221,8 @@
 </main>
 
 <nav class="bottom-nav" aria-label="التنقل في التطبيق">
-  <button class="nav-btn active" data-tab="tab-mushaf" aria-current="page"><svg class="nav-icon" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15m0-15c-2.5-2-6-2.5-9-1v15c3-1.5 6.5-1 9 1 2.5-2 6-2.5 9-1V4c-3-1.5-6.5-1-9 1Z"/></svg>المصحف</button>
+  <button class="nav-btn active" data-tab="tab-home" type="button" aria-current="page"><svg class="nav-icon" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>الرئيسية</button>
+  <button class="nav-btn" data-tab="tab-mushaf" type="button"><svg class="nav-icon" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v15m0-15c-2.5-2-6-2.5-9-1v15c3-1.5 6.5-1 9 1 2.5-2 6-2.5 9-1V4c-3-1.5-6.5-1-9 1Z"/></svg>المصحف</button>
   <button class="nav-btn" data-tab="tab-audio"><svg class="nav-icon" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14V12a9 9 0 0 1 18 0v2m-18 0v4a2 2 0 0 0 2 2h2v-8H5a2 2 0 0 0-2 2Zm18 0v4a2 2 0 0 1-2 2h-2v-8h2a2 2 0 0 1 2 2Z"/></svg>التلاوات</button>
   <a class="nav-btn nav-correction" href="recitation-pilot/recitation.html"><svg class="nav-icon" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11v1a6 6 0 0 0 12 0v-1m-6 7v3m-3 0h6"/></svg><span>تصويب التلاوة</span></a>
   <button class="nav-btn" data-tab="tab-adhkar"><svg class="nav-icon" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3m-5-1 2 2m8-2-2 2M4 11l1 6 4 4h6l4-4 1-6m-16 0c2.5 0 3 3 4 4l4 2 4-2c1-1 1.5-4 4-4"/></svg>الأذكار</button>
@@ -213,7 +248,7 @@
   <div class="sheet-body" id="printStudyVerseChoices"></div>
 </dialog>
 <dialog id="printStudyDialog" class="study-dialog preview-study" aria-labelledby="printStudyTitle">
-  <header class="sheet-head"><span class="sheet-handle" aria-hidden="true"></span><div class="sheet-title-row"><div><p class="sheet-eyebrow" id="previewVerseRef"></p><h2 id="printStudyTitle">تفسير الآية</h2></div><button class="close-sheet" aria-label="إغلاق" type="button">×</button></div></header>
+  <header class="sheet-head"><span class="sheet-handle" aria-hidden="true"></span><div class="sheet-title-row"><div><p class="sheet-eyebrow" id="previewVerseRef"></p><h2 id="printStudyTitle">تفسير الآية</h2><a id="learnCurrentAyah" class="btn ghost" hidden>علّمني هذه الآية</a></div><button class="close-sheet" aria-label="إغلاق" type="button">×</button></div></header>
   <div class="sheet-body">
     <p id="previewVerse" class="study-verse"></p>
     <div class="preview-tabs" id="previewBooks" role="group" aria-label="خيارات التفسير"><button type="button" data-book="m">الميسّر</button><button type="button" data-book="k">ابن كثير</button><button type="button" data-book="t">الطبري</button><button type="button" data-book="b">البغوي</button><button type="button" data-book="s">السعدي</button><button type="button" data-book="asbab" id="previewAsbab" class="hidden">أسباب النزول</button></div>
@@ -234,8 +269,9 @@
 </dialog>
 <div id="toast" class="toast hidden"></div>
 
-<script src="app.js?v=33" defer></script>
-<script src="print-view.js?v=33" defer></script>
+<script src="app.js?v=35" defer></script>
+<script src="print-view.js?v=35" defer></script>
 <script src="printed-study.js?v=33" defer></script>
+<script src="learn/mushaf-bridge.js" defer></script>
 </body>
 </html>
