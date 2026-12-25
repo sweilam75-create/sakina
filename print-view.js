@@ -31,7 +31,7 @@
     let store;
     try{store=await caches.open(STORE);}catch(e){}
     const hit=await store?.match(url);
-    if(hit){try{return await verifiedPage(hit,ref);}catch(e){await store.delete(url);}}
+    if(hit){try{return await verifiedPage(hit,ref);}catch(e){if(!savedOnly)await store.delete(url);}}
     abortIf(signal);
     if(savedOnly)throw Error('No previously saved page');
     // The Android wrapper serves its packaged resources at this HTTPS origin even in airplane mode.
@@ -42,7 +42,8 @@
     try{return await window.privatePrint1441.obtain(p,{signal});}
     catch(error){
       abortIf(signal);
-      if(navigator.onLine)throw error;
+      // Some browsers stay "online" when there is no route to the host.
+      if(navigator.onLine&&!(error instanceof TypeError))throw error;
       try{return await readLegacyPage(p,signal,{savedOnly:true});}catch(e){throw error;}
     }
   }
