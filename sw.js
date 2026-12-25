@@ -1,10 +1,10 @@
 // Installed home revision: 9ba5fe4ea22ca20cb10e7efb4ebd0719919d963a831e81ad7d1bbb2fe3d43767
-const SHELL='sakina-shell-v38';
-const HOME_UPDATE=['./','index.html','art/mumtaza-kfgqpc.svg','art/waqf-signs.svg','styles.css','app.js','print-view.js','printed-study.js','print-audio.mjs','verse-audio-source.mjs','learn/mushaf-bridge.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/maskable-192.png','icons/maskable-512.png','icons/apple-touch-icon.png','icons/favicon-32.png','icons/favicon-64.png'];
+const SHELL='sakina-shell-1441-private-v1';
+const HOME_UPDATE=['./','index.html','art/mumtaza-kfgqpc.svg','art/waqf-signs.svg','styles.css','app.js','print-view.js','print-edition-1441.js','printed-study.js','print-audio.mjs','verse-audio-source.mjs','learn/mushaf-bridge.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/maskable-192.png','icons/maskable-512.png','icons/apple-touch-icon.png','icons/favicon-32.png','icons/favicon-64.png'];
 const FONTS='sakina-fonts-v1';
 const AUDIO='tilawa-audio-v1';
 const PRECACHE=[
-  './','index.html','art/mumtaza-kfgqpc.svg','art/waqf-signs.svg','art/ayah-medallion.svg','art/page-frame-sakina.svg','fonts/AmiriQuran-Regular.ttf','fonts/AmiriQuran-OFL.txt','styles.css','app.js','print-view.js','printed-study.js','print-audio.mjs','verse-audio-source.mjs','learn/mushaf-bridge.js','recitation-pilot/range-sizes.json','data/print/hafs-v1_1_1/ayah-metadata.json.gz','data/print/hafs-v1_1_1/NOTICE.md','data/print/hafs-v1_1_1/SAKINA-SOURCES.md','data/print/hafs-v1_1_1/LICENSE-QURAN-WS.txt','data/study/v1/manifest.json','data/print/hafs-v1_1_1/manifest.json','manifest.webmanifest',
+  './','index.html','art/mumtaza-kfgqpc.svg','art/waqf-signs.svg','art/ayah-medallion.svg','art/page-frame-sakina.svg','fonts/AmiriQuran-Regular.ttf','fonts/AmiriQuran-OFL.txt','styles.css','app.js','print-view.js','print-edition-1441.js','printed-study.js','print-audio.mjs','verse-audio-source.mjs','learn/mushaf-bridge.js','recitation-pilot/range-sizes.json','data/print/hafs-v1_1_1/ayah-metadata.json.gz','data/print/hafs-v1_1_1/NOTICE.md','data/print/hafs-v1_1_1/SAKINA-SOURCES.md','data/print/hafs-v1_1_1/LICENSE-QURAN-WS.txt','data/study/v1/manifest.json','data/print/hafs-v1_1_1/manifest.json','manifest.webmanifest',
   'data/quran.json','data/reciters.json','data/adhkar.json','data/pages.json','data/hizb-starts.json',
   'icons/icon-192.png','icons/icon-512.png','icons/maskable-192.png','icons/maskable-512.png','icons/apple-touch-icon.png','icons/favicon-32.png','icons/favicon-64.png'
 ];
@@ -110,6 +110,7 @@ self.addEventListener('fetch',e=>{
   }
 
   if(url.origin===location.origin){
+    if(/\/edition\/hafs39-1441\//.test(url.pathname)){e.respondWith(fetch(e.request));return;}
     // Printed pages are cached only after the reader explicitly downloads them.
     if(/\/data\/print\/hafs-v1_1_1\/\d{3}\.svg\.gz$/.test(url.pathname)){
       e.respondWith(fetch(e.request));return;

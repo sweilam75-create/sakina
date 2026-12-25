@@ -16,9 +16,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=37">
+<link rel="stylesheet" href="styles.css?v=1441p1">
 </head>
-<body class="home-active">
+<body class="private-print1441 home-active">
 
 <header class="app-header">
   <h1 id="appTitle" class="wordmark">سَكِينَة</h1>
@@ -118,9 +118,11 @@
           <button id="printZoomOut" class="btn ghost" type="button" aria-label="تصغير الصفحة">−</button>
         </div>
         <div class="print-study-actions"><button id="printStudyPick" class="btn ghost" type="button" aria-pressed="false">تفسير آية باللمس</button><button id="printAudioPick" class="btn ghost" type="button" aria-pressed="false">تلاوة آية باللمس</button><button id="printStudyList" class="btn ghost" type="button">قائمة الآيات</button><button id="printWords" class="btn ghost" type="button">معاني الكلمات</button></div>
+        <button id="printOpenEnd" class="btn ghost hidden" type="button">علامات الوقف وختم المصحف</button>
+        <p id="printEditionStatus" class="hidden" role="status"></p>
         <p id="printGestureHint">اسحب للتقليب، وكبّر بإصبعين. المس الصفحة لإخفاء الأدوات.</p>
       </div>
-      <div class="page-head print-head"><span id="printSurahTitle"></span><strong id="printPageLabel" aria-live="polite"></strong><span>رواية حفص</span></div>
+      <div class="page-head print-head" hidden><span id="printSurahTitle"></span><strong id="printPageLabel" aria-live="polite"></strong><span>رواية حفص</span></div>
       <div id="printSheet" class="page-sheet print-sheet" tabindex="-1" role="region" aria-label="الصفحة المطبوعة" aria-keyshortcuts="ArrowRight ArrowLeft">
         <div id="printStatus" class="print-status" role="status">جارٍ فتح الصفحة…</div>
         <div id="printZoomViewport" class="print-zoom-viewport hidden"><div class="print-ornate-page"><div class="print-plate"><img id="printArtwork" class="print-artwork hidden" draggable="false" alt=""><svg id="printSelection" aria-hidden="true" focusable="false"><path id="printSelectionPath"/></svg></div></div></div>
@@ -169,7 +171,6 @@
         <div class="print-audio-actions"><button class="btn ghost" id="printAudioPrev" type="button">الآية السابقة</button><button class="btn ghost" id="printAudioPause" type="button">تشغيل</button><button class="btn ghost" id="printAudioNext" type="button">الآية التالية</button><button class="btn ghost" id="printAudioClose" type="button">إغلاق المشغّل</button></div>
         <p id="printAudioStatus" role="status"></p><audio id="printAudio" preload="none"></audio>
       </section>
-      <p class="print-edition-credit">لوحات مصحف المدينة: <a href="https://qurancomplex.gov.sa/mushaf-printing">مجمع الملك فهد</a> · الزخرفة: طبعة «الممتازة» للمجمع، عبر <a href="https://github.com/quran-ws/quran-assets/commit/8833082d3b56c0e9042946de09cc1c3e750f6304"><bdi>Quran Assets</bdi></a></p>
       <p id="printAccessNote" class="print-access-note">المس الصفحة للأدوات. الصفحات المحفوظة تعمل دون إنترنت.</p>
     </section>
   </section>
@@ -251,10 +252,10 @@
       <summary>المصادر والتراخيص</summary>
     <ul>
       <li>بيانات فهرس السور والآيات: <a href="https://tanzil.net">مشروع تنزيل (Tanzil)</a>، <a href="https://tanzil.net/docs/text_license">CC BY 3.0</a>.</li>
-      <li>إطار المصحف المزخرف: طبعة «الممتازة»، مجمع الملك فهد لطباعة المصحف الشريف، من <a href="https://github.com/quran-ws/quran-assets/commit/8833082d3b56c0e9042946de09cc1c3e750f6304">Quran Assets، الإصدار المثبّت</a>. الإطار منفصل عن لوحات القرآن، ولم يُعدّل شيء في الرسم أو الضبط أو ترقيم الآيات.</li>
       <li>بدايات الأحزاب: <a href="https://tanzil.net/docs/quran_metadata">بيانات مشروع تنزيل (Tanzil) 1.0</a>، CC BY. استُخرجت بداية كل حزب ورُبطت بصفحتها في مصحف المدينة.</li>
       <li>خط عنوان التطبيق: <a href="fonts/AmiriQuran-OFL.txt">أميري قرآن، SIL OFL 1.1</a>.</li>
-      <li>المصحف: <a href="https://qurancomplex.gov.sa/mushaf-printing">مصحف المدينة النبوية، مجمع الملك فهد لطباعة المصحف الشريف</a>، رواية حفص عن عاصم. الخط لعثمان طه، والصفحات المتجهية من <a href="https://quran.ws/blocks/quran-svg/">Quran.ws</a>، إصدار v1.1.1. بيانات تحديد الآيات من Quran.ws، <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="data/print/hafs-v1_1_1/NOTICE.md">إشعار المصدر والحقوق</a>.</li>
+      <li>صفحات المصحف: من إصدار مجمع الملك فهد لطباعة المصحف الشريف، طبعة المدينة النبوية ١٤٤١هـ. <a href="https://github.com/quran-ws/kfgqpc-resources/blob/main/resources/quran-hafs/standard39-2/README.md">توثيق ملف الناشر المؤرشف standard39-2.pdf</a>. هذه معاينة خاصة ولم تُعتمد حقوق نشر هذا الملف.</li>
+      <li>تحديد الآيات: بيانات <a href="https://quran.ws/blocks/quran-svg/">Quran.ws</a> v1.1.1، <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>، طوبقت مواضعها مع طبعة ١٤٤١ هـ. <a href="data/print/hafs-v1_1_1/NOTICE.md">إشعار المصدر والحقوق</a>.</li>
       <li>التفاسير الخمسة: <a href="https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data">مركز تفسير للدراسات القرآنية</a> (<a href="https://tafsir.net">tafsir.net</a>)، <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. حُوّلت إلى نص وعُبئت بحسب السورة دون إضافة تفسير.</li>
       <li>أسباب النزول للواحدي وغريب القرآن لابن الهائم: <a href="https://quranpedia.net">الموسوعة القرآنية</a>، نسخة 2026-12-16. <a href="https://quranpedia.net/dumps/LICENSE.md">رخصة البيانات</a>.</li>
       <li>التلاوات: <a href="https://mp3quran.net/ar">المكتبة الصوتية للقرآن الكريم</a>.</li>
@@ -315,7 +316,8 @@
 <div id="toast" class="toast hidden"></div>
 
 <script src="app.js?v=37" defer></script>
-<script src="print-view.js?v=38" defer></script>
+<script src="print-edition-1441.js" defer></script>
+<script src="print-view.js?v=1441p1" defer></script>
 <script src="printed-study.js?v=36" defer></script>
 <script src="learn/mushaf-bridge.js" defer></script>
 <script type="module" src="print-audio.mjs?v=36"></script>

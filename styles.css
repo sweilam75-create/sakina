@@ -639,3 +639,18 @@ body:has(#printAudioBar:not(.hidden)) #printView{padding-bottom:158px}
 .reading #printSheet::after{content:none}
 .reading #printSheet{box-shadow:0 3px 12px #81663825;border:1px solid #aa9363;background:#fffaf0}
 .reading #printPageNum{font-size:1.1rem;color:#695020;margin-top:2px;padding-top:3px;border-top:0}
+
+/* Private trial: the publisher’s complete page is edge to edge, without an app frame. */
+body.private-print1441.reading{background:#fff;margin:0;padding:0}
+body.private-print1441.reading :is(.app-header,.bottom-nav,#printAutoStatus,#printPageNum,#printAccessNote,.print-head){display:none}
+body.private-print1441.reading main{max-width:none;padding:0;margin:0}
+body.private-print1441.reading #printView{position:relative;margin:0;padding:0}
+body.private-print1441.reading #printSheet:not(.is-postscript){min-height:100vh;min-height:100dvh;padding:0;margin:0;border:0;border-radius:0;background:#fff;box-shadow:none;outline:none}
+body.private-print1441.reading .print-ornate-page{width:calc(var(--print-zoom,1)*100%);display:block;background:none;border:0;aspect-ratio:auto;padding:0;margin:0}
+body.private-print1441.reading .print-ornate-page .print-plate{width:100%;margin:0;padding:0}
+body.private-print1441.reading #printTools{position:fixed;inset-block-start:max(5px,env(safe-area-inset-top));inset-inline:0;width:min(calc(100% - 14px),520px);max-height:calc(100dvh - 12px);overflow:auto;margin-inline:auto;z-index:40}
+body.private-print1441.reading #printToolsKey:not(:focus-visible){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;border:0}
+body.private-print1441.reading #printToolsKey:focus-visible{position:fixed;inset-block-start:5px;inset-inline-start:5px;z-index:41}
+body.private-print1441.reading .print-status{padding:20px 12px}
+body.private-print1441.reading #printView:has(.is-postscript){max-width:720px;margin-inline:auto}
+body.private-print1441.reading #printAudioBar:not(.hidden){inset-block-end:env(safe-area-inset-bottom,0px)}

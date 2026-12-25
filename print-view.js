@@ -25,7 +25,7 @@
     if(hash!==ref[0])throw Error('Print checksum mismatch');
     return {bytes, svg:new Blob([decompressed],{type:'image/svg+xml'})};
   }
-  async function readPage(p,signal){
+  async function readLegacyPage(p,signal,{savedOnly=false}={}){
     const m=await getManifest(), ref=m.pages[p-1], url=file(p);
     abortIf(signal);
     let store;
@@ -33,9 +33,18 @@
     const hit=await store?.match(url);
     if(hit){try{return await verifiedPage(hit,ref);}catch(e){await store.delete(url);}}
     abortIf(signal);
+    if(savedOnly)throw Error('No previously saved page');
     // The Android wrapper serves its packaged resources at this HTTPS origin even in airplane mode.
     if(!navigator.onLine&&location.origin!=='https://appassets.androidplatform.net')throw Error('Page not saved offline');
     return verifiedPage(await fetch(url,{signal,cache:'no-store'}),ref);
+  }
+  async function readPage(p,signal){
+    try{return await window.privatePrint1441.obtain(p,{signal});}
+    catch(error){
+      abortIf(signal);
+      if(navigator.onLine)throw error;
+      try{return await readLegacyPage(p,signal,{savedOnly:true});}catch(e){throw error;}
+    }
   }
   const formattedSize=bytes=>`${(bytes/1e6).toLocaleString('ar-EG',{maximumFractionDigits:1})} م.ب`;
   function setTools(show){
@@ -70,19 +79,21 @@
     $('#printSurahTitle').textContent=topSurah?`سورة ${topSurah.name}`:'';
     $('#printPageLabel').textContent=`الصفحة ${AR(p)}`;$('#printPageNum').textContent=`﴿ ${AR(p)} ﴾`;
     $('#printJump').value=AR(p);$('#printRetry').classList.add('hidden');$('#printFallback').classList.add('hidden');
+    const editionStatus=$('#printEditionStatus');editionStatus.classList.add('hidden');
     const status=$('#printStatus');status.classList.remove('hidden');status.textContent='جارٍ فتح الصفحة…';
     clearImage();
     try{
       const verified=await readPage(p,signal);
       if(id!==renderId)return;
       blobUrl=URL.createObjectURL(verified.svg);
-      const source=window.printStudyMap?new TextDecoder().decode(await verified.svg.arrayBuffer()):'';
+      const source=window.printStudyMap?(verified.source||new TextDecoder().decode(await verified.svg.arrayBuffer())):'';
       if(id!==renderId)return;
       const art=$('#printArtwork');art.alt=`الصفحة ${AR(p)} من مصحف المدينة النبوية برواية حفص عن عاصم`;art.src=blobUrl;
       await art.decode();
       if(id!==renderId)return;
       if(source)window.printStudyMap(source);
       currentPageBytes=verified.bytes;
+      if(!verified.printed1441){editionStatus.textContent='صفحة محفوظة من الطبعة السابقة (دون إنترنت).';editionStatus.classList.remove('hidden');}
       art.classList.remove('hidden');$('#printZoomViewport').classList.remove('hidden');status.classList.add('hidden');return true;
     }catch(e){
       if(id!==renderId||e.name==='AbortError')return;
@@ -95,7 +106,8 @@
     $('#printEndMatter').classList.toggle('hidden',!section);
     $('#waqfPage').classList.toggle('hidden',section!==1);
     $('#khatmPage').classList.toggle('hidden',section!==2);
-    $('#printEndNav').classList.toggle('hidden',!!(!section&&p!==604));
+    $('#printEndNav').classList.toggle('hidden',!section);
+    $('#printOpenEnd').classList.toggle('hidden',!!section||p!==604);
     $('#printEndBack').classList.toggle('hidden',!section);
     $('#printEndIndex').classList.toggle('hidden',!section);
     $('#printEndForward').classList.toggle('hidden',section===2);
@@ -175,99 +187,30 @@
   let downloadPage=1;
   function openDownloads(p){downloadPage=p;$('#printDownloadDialog').showModal();refreshDownloadDialog();}
   async function refreshDownloadDialog(){
-    try{
-      const [store,m]=await Promise.all([caches.open(STORE),getManifest()]);
-      const have=(await store.keys()).filter(k=>urlPage(new URL(k.url))).length;
-      buttonState({have,total:m.bytes,saved:!!downloadPage&&!!(await store.match(file(downloadPage)))});
-    }catch(e){saveStatus('تعذّر فتح مساحة الحفظ. جرّب من المتصفح وأنت متصل.');}
+    try{const {saved,total,remaining}=await window.privatePrint1441.inventory();
+      buttonState({have:saved.length,total,saved:saved.includes(downloadPage)});
+      $('#printPackSize').textContent=`حزمة طبعة ١٤٤١ هـ: ${formattedSize(total)} · المحفوظ ${AR(saved.length)} من ٦٠٤ · المتبقي ${formattedSize(remaining)}`;
+    }catch(e){saveStatus('تعذّر التحقق من حزمة الطبعة. أعد المحاولة عند الاتصال.');}
   }
-  async function saveOne(p){
-    if(!p||single||pack||!navigator.onLine)return;
-    single=true;
-    $('#printSavePage').disabled=true;$('#printSavePack').disabled=true;saveStatus('جارٍ تنزيل الصفحة…');
-    try{
-      const [store,result]=await Promise.all([caches.open(STORE),p===page&&currentPageBytes?Promise.resolve({bytes:currentPageBytes}):readPage(p)]);
-      await store.put(file(p),new Response(result.bytes,{headers:{'Content-Type':'application/gzip'}}));saveStatus('هذه الصفحة جاهزة دون إنترنت.');
-    }catch(e){saveStatus(e.name==='QuotaExceededError'?'مساحة الجهاز لا تكفي لتنزيل هذه الصفحة.':'تعذّر تنزيل الصفحة. تأكد من الاتصال وحاول مجددًا.');}
-    finally{single=false;await refreshDownloadDialog();}
-  }
-  let autoRunning=false, autoRetry=0, tries=0, packReady=false, lastAuto='';
-  const conn=navigator.connection;
-  const onMetered=()=>conn?.saveData||conn?.type==='cellular';
-  function autoNote(text,action=''){
-    const box=$('#printAutoStatus'),label=$('#printAutoText'),b=$('#printAutoAction');
-    box.classList.toggle('hidden',!text);
-    if(lastAuto!==text){label.textContent=text;lastAuto=text;}
-    b.classList.toggle('hidden',!action);b.textContent=action;
-  }
-  const pagesIn=async store=>new Set((await store.keys()).map(k=>urlPage(new URL(k.url))).filter(p=>p>=1&&p<=604)).size;
-  function pausePack(){
-    try{localStorage.setItem(PAUSE,'1');}catch(e){}
-    clearTimeout(autoRetry);pack?.abort();autoNote('تم إيقاف تنزيل المصحف. الصفحات المكتملة محفوظة.','متابعة');
-  }
-  async function automatic(force=false){
-    if(autoRunning||packReady||!PRINT_STARTS.length||document.visibilityState==='hidden')return;
-    autoRunning=true;clearTimeout(autoRetry);
-    try{
-      const run=async()=>{
-        const store=await caches.open(STORE),have=await pagesIn(store);
-        if(have===604){packReady=true;autoNote('');return;}
-        if(!navigator.onLine){autoNote('الصفحات المحفوظة متاحة. يتابع تنزيل المصحف عند الاتصال.');return;}
-        if(!force&&localStorage.getItem(PAUSE)==='1'){autoNote('تم إيقاف تنزيل المصحف.','متابعة');return;}
-        if(!force&&onMetered()){autoNote('تنزيل المصحف تلقائيًا عند الاتصال بالواي فاي · ٩٧ م.ب','تنزيل الآن');return;}
-        await savePack();
-      };
-      if(navigator.locks?.request)await navigator.locks.request(STORE,{ifAvailable:true},async lock=>{
-        if(lock){await run();return;}
-        autoNote('يجري تنزيل المصحف في نافذة أخرى.');autoRetry=setTimeout(()=>automatic(),8000);
-      });else await run();
-    }catch(e){autoNote('تعذّر فتح مساحة حفظ المصحف.','إعادة المحاولة');}
-    finally{autoRunning=false;}
-  }
-  window.startAutomaticPrintPack=()=>automatic();
-  function resumePack(){try{localStorage.removeItem(PAUSE);}catch(e){}tries=0;automatic(true);}
-  async function savePack(){
-    if(single||pack||!navigator.onLine)return;
-    pack=new AbortController();const {signal}=pack;
+  const activeDownload=()=>!!pack;
+  async function downloadEdition(pages){
+    if(activeDownload()||!navigator.onLine)return;
+    pack=true;
     $('#printSavePage').disabled=true;$('#printSavePack').disabled=true;$('#printStopPack').classList.remove('hidden');
-    saveStatus('جارٍ تنزيل الصفحات. يمكنك الإيقاف والمتابعة لاحقًا.');
-    autoNote('جارٍ تجهيز المصحف دون إنترنت · ٩٧ م.ب','إيقاف');
+    saveStatus('جارٍ التحقق من المساحة ثم تنزيل الصفحات المتبقية…');
     try{
-      const [store,m]=await Promise.all([caches.open(STORE),getManifest()]);
-      const keys=new Set((await store.keys()).map(k=>k.url));let have=0;
-      const missing=[];
-      for(let p=1;p<=604;p++){if(keys.has(file(p)))have++;else missing.push(p);}
-      const need=missing.reduce((n,p)=>n+m.pages[p-1][1],0);
-      const space=await navigator.storage?.estimate?.().catch(()=>null);
-      if(space?.quota&&space.quota-space.usage<need*1.12)throw new DOMException('Not enough storage','QuotaExceededError');
-      const checkedSaved=!!downloadPage&&keys.has(file(downloadPage));
-      buttonState({have,total:m.bytes,saved:checkedSaved});
-      const show=()=>autoNote(`تنزيل المصحف دون إنترنت · ${AR(Math.floor(100*have/604))}٪ من ٩٧ م.ب`,'إيقاف');
-      show();
-      const workers=Array.from({length:3},async()=>{
-        for(let p;(p=missing.shift());){
-          abortIf(signal);
-          try{
-            const raw=await verifiedPage(await fetch(file(p),{signal,cache:'no-store'}),m.pages[p-1]);
-            abortIf(signal);await store.put(file(p),new Response(raw.bytes,{headers:{'Content-Type':'application/gzip'}}));
-            keys.add(file(p));buttonState({have:++have,total:m.bytes,saved:!!downloadPage&&keys.has(file(downloadPage))});
-            if(have%60===0)show();
-          }catch(e){if(!signal.aborted)pack.abort(e);throw e;}
-        }
+      await window.privatePrint1441.download(pages,have=>{
+        $('#printPackProgress').classList.remove('hidden');$('#printPackProgress').value=have;
+        saveStatus(`الصفحات الجاهزة دون إنترنت: ${AR(have)} من ٦٠٤.`);
       });
-      const outcomes=await Promise.allSettled(workers);
-      if(signal.aborted)throw signal.reason||cancel();
-      const failed=outcomes.find(o=>o.status==='rejected');if(failed)throw failed.reason;
-      packReady=true;tries=0;saveStatus('اكتمل التنزيل. المصحف المطبوع جاهز دون إنترنت.');
-      autoNote('✓ اكتمل تنزيل المصحف. جميع الصفحات جاهزة دون إنترنت.');
+      saveStatus(pages.length===1?'الصفحة جاهزة دون إنترنت.':'حزمة الطبعة جاهزة دون إنترنت.');
     }catch(e){
-      const paused=localStorage.getItem(PAUSE)==='1',quota=e.name==='QuotaExceededError';
-      const message=paused?'أُوقف التنزيل. الصفحات المكتملة محفوظة.':quota?'مساحة الجهاز لا تكفي لتنزيل المصحف.':'انقطع التنزيل. الصفحات المكتملة محفوظة.';
-      saveStatus(message);autoNote(message,paused?'متابعة':quota?'إعادة المحاولة':navigator.onLine?'متابعة':'');
-      if(!paused&&!quota&&navigator.onLine&&tries<2)autoRetry=setTimeout(()=>automatic(),4000*++tries);
-    }
-    finally{pack=null;await refreshDownloadDialog();}
+      saveStatus({AbortError:'أُوقف التنزيل. الصفحات المكتملة محفوظة.',QuotaExceededError:'المساحة المتاحة لا تكفي. يمكنك تنزيل صفحات بعينها.',NotSupportedError:'المتصفح لا يبيّن المساحة المتاحة. نزّل الصفحات واحدةً تلو الأخرى.',InvalidStateError:'التنزيل جارٍ في نافذة أخرى.'}[e.name]||'تعذّر إكمال التنزيل. الصفحات المكتملة محفوظة.');
+    }finally{pack=null;await refreshDownloadDialog();}
   }
+  const saveOne=p=>p&&downloadEdition([p]);
+  const saveAll=()=>downloadEdition(Array.from({length:604},(_,i)=>i+1));
+  window.startAutomaticPrintPack=()=>{};
   window.bindPrintedReader=()=>{
     $('#openPrintIndex').onclick=window.openDefaultMushaf;
     $('#printIndex').onclick=()=>leave(false);$('#printFallback').onclick=()=>leave(true);
@@ -286,11 +229,7 @@
     $('#printSavedList').onclick=()=>{$('#printDownloadDialog').close();leave(true);};
     $('#printDownloadDialog .close-sheet').onclick=()=>$('#printDownloadDialog').close();
     $('#printSavePage').onclick=()=>saveOne(downloadPage);
-    $('#printSavePack').onclick=resumePack;$('#printStopPack').onclick=pausePack;
-    $('#printAutoAction').onclick=()=>pack?pausePack():resumePack();
-    window.addEventListener('online',()=>automatic());
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)automatic();});
-    conn?.addEventListener?.('change',()=>automatic());
+    $('#printSavePack').onclick=saveAll;$('#printStopPack').onclick=()=>window.privatePrint1441.stop();
     const step=d=>{
       if(endMatter){
         const target=endMatter+d;
@@ -299,6 +238,7 @@
       }else if(page===604&&d===1)showEnd(1);
       else if(page+d>=1&&page+d<=604)showPage(page+d);
     };
+    $('#printOpenEnd').onclick=()=>showEnd(1);
     $('#printEndBack').onclick=()=>step(-1);
     $('#printEndForward').onclick=()=>step(1);
     $('#printEndIndex').onclick=()=>leave(false);
