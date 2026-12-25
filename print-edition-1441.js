@@ -1,4 +1,4 @@
-/* Private test only. Archived full-colour publisher PDF; distribution rights not confirmed. */
+/* Original full-colour publisher pages from the archived 1441 edition. */
 (() => {
   const base=new URL('edition/hafs39-1441/',location.href), CACHE='sakina-print-hafs39-1441-private-v1';
   const pad=n=>String(n).padStart(3,'0'), name=(p,ext)=>`${pad(p)}.${ext}`, url=name=>new URL(name,base).href;
