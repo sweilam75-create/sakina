@@ -640,12 +640,14 @@ body:has(#printAudioBar:not(.hidden)) #printView{padding-bottom:158px}
 .reading #printSheet{box-shadow:0 3px 12px #81663825;border:1px solid #aa9363;background:#fffaf0}
 .reading #printPageNum{font-size:1.1rem;color:#695020;margin-top:2px;padding-top:3px;border-top:0}
 
-/* Private trial: the publisher’s complete page is edge to edge, without an app frame. */
+/* Printed artwork remains unchanged. Dark surrounds only the page, never the paper or the print. */
 body.private-print1441.reading{background:#fff;margin:0;padding:0}
 body.private-print1441.reading :is(.app-header,.bottom-nav,#printAutoStatus,#printPageNum,#printAccessNote,.print-head){display:none}
 body.private-print1441.reading main{max-width:none;padding:0;margin:0}
 body.private-print1441.reading #printView{position:relative;margin:0;padding:0}
 body.private-print1441.reading #printSheet:not(.is-postscript){min-height:100vh;min-height:100dvh;padding:0;margin:0;border:0;border-radius:0;background:#fff;box-shadow:none;outline:none}
+html:has(body.private-print1441.reading #printSheet:not(.is-postscript)),body.private-print1441.reading:has(#printSheet:not(.is-postscript)),body.private-print1441.reading #printSheet:not(.is-postscript){background:#101317}
+body.private-print1441.reading #printSheet:not(.is-postscript) :is(.print-status,.print-retry){color:#f4f1e7}
 body.private-print1441.reading .print-ornate-page{width:calc(var(--print-zoom,1)*100%);display:block;background:none;border:0;aspect-ratio:auto;padding:0;margin:0}
 body.private-print1441.reading .print-ornate-page .print-plate{width:100%;margin:0;padding:0}
 body.private-print1441.reading #printTools{position:fixed;inset-block-start:max(5px,env(safe-area-inset-top));inset-inline:0;width:min(calc(100% - 14px),520px);max-height:calc(100dvh - 12px);overflow:auto;margin-inline:auto;z-index:40}

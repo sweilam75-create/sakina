@@ -176,7 +176,9 @@
   const urlPage=url=>Number(url.pathname.match(/\/(\d{3})\.svg\.gz$/)?.[1])||0;
   window.renderSavedPages=async()=>{
     const list=$('#savedPagesList');let pages=[];
-    try{pages=(await(await caches.open(STORE)).keys()).map(k=>urlPage(new URL(k.url))).filter(p=>p>=1&&p<=604).sort((a,b)=>a-b);}catch(e){}
+    try{pages=(await(await caches.open(STORE)).keys()).map(k=>urlPage(new URL(k.url))).filter(p=>p>=1&&p<=604);}catch(e){}
+    try{pages.push(...(await window.privatePrint1441.inventory()).saved);}catch(e){}
+    pages=[...new Set(pages)].sort((a,b)=>a-b);
     list.replaceChildren();
     if(!pages.length){const hint=document.createElement('p');hint.className='hint';hint.textContent='لا صفحات محفوظة بعد. نزّل الصفحات من «تنزيل المصحف دون إنترنت» عند توفر الاتصال.';list.appendChild(hint);}
     for(const p of pages){
