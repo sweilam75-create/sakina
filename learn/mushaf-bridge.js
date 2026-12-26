@@ -1,5 +1,6 @@
 (()=>{
  'use strict';
+ if(window.sakinaResumeNavigation)return;
  const params=new URLSearchParams(location.search), q=params.get('ayah')||'',m=q.match(/^(\d{1,3}):(\d{1,3})$/);if(!m)return;
  const s=Number(m[1]),a=Number(m[2]),id=s*1000+a;
  if(!s||s>114||!a)return;

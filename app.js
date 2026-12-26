@@ -94,10 +94,12 @@ async function boot(){
   window.addEventListener('offline',()=>toast('أنت الآن دون اتصال — سكينة يعمل'));
   window.addEventListener('online',()=>{toast('عاد الاتصال');initMushaf();});
   bindUI();
+  const prior=appHistory.start();
   const q=new URLSearchParams(location.search),match=q.get('ayah')?.match(/^(\d{1,3}):(\d{1,3})$/);
   state.deepAyah=!!(match&&QURAN[+match[1]-1]?.ayahs[+match[2]-1]);
-  if(state.deepAyah||['index','resume'].includes(q.get('mushaf')))selectAppTab('tab-mushaf',{mode:state.deepAyah?'deep':q.get('mushaf'),focus:false});
+  if(!prior&&(state.deepAyah||['index','resume'].includes(q.get('mushaf'))))selectAppTab('tab-mushaf',{mode:state.deepAyah?'deep':q.get('mushaf'),focus:false});
   await initMushaf();
+  if(prior)appHistory.restore(prior);
 }
 
 async function initMushaf(){
@@ -112,6 +114,102 @@ async function initMushaf(){
 }
 
 /* ---------- navigation ---------- */
+// One real browser entry per active view or dismissible layer. The home entry
+// is the boundary: never intercept Back there or insert an exit sentinel.
+const appHistory=(()=>{
+  const key='sakina-navigation-v1', home=[['home']], tabs=['tab-mushaf','tab-audio','tab-adhkar','tab-about'];
+  let active=false, applying=false, pending=null;
+  const read=s=>Array.isArray(s?.[key])&&s[key][0]?.[0]==='home'?s[key]:null;
+  const bootPath=read(history.state);
+  const write=(method,path)=>history[method]({...history.state,[key]:path},'');
+  const visible=id=>!$('#'+id).classList.contains('hidden');
+  const dialogs=()=>Array.from(document.querySelectorAll('dialog[open]'));
+  function snapshot(){
+    const path=[...home];
+    if(tabs.includes(state.tab))path.push(['tab',state.tab]);
+    if(state.tab==='tab-mushaf'&&visible('printView')){
+      const {page,end}=window.readPrintNavigation();
+      path.push(['reader',page]);
+      if(end>=1)path.push(['waqf']);
+      if(end===2)path.push(['khatm']);
+      if(visible('printTools'))path.push(['tools']);
+      const mode=window.readPrintPick?.();if(mode)path.push(['pick',mode]);
+    }
+    if(state.tab==='tab-audio'&&visible('reciterSurahView')&&state.reciter)path.push(['reciter',state.reciter.id]);
+    if(state.tab==='tab-adhkar'&&visible('adhkarListView')&&adhkarCat)path.push(['adhkar',adhkarCat]);
+    for(const dialog of dialogs())path.push(['dialog:'+dialog.id]);
+    return path;
+  }
+  const depth=(before,after)=>{
+    let n=0;
+    while(n<before.length&&n<after.length&&before[n][0]===after[n][0]&&(before[n][0]!=='tab'||before[n][1]===after[n][1]))n++;
+    return n;
+  };
+  function extend(from,to){
+    const prefix=to.slice(0,from);
+    if(JSON.stringify(read(history.state))!==JSON.stringify(prefix))write('replaceState',prefix);
+    for(let n=from+1;n<=to.length;n++)write('pushState',to.slice(0,n));
+  }
+  function sync(){
+    if(!active||applying)return;
+    const next=snapshot(),before=read(history.state);
+    if(pending){pending=next;return;}
+    if(!before)return;
+    const common=depth(before,next);
+    if(common<before.length){pending=next;history.go(common-before.length);}
+    else extend(common,next);
+  }
+  function restore(path,focus=true){
+    applying=true;
+    try{
+      const value=kind=>path.find(x=>x[0]===kind)?.[1],has=kind=>path.some(x=>x[0]===kind);
+      const wantedDialogs=path.filter(x=>x[0].startsWith('dialog:')).map(x=>x[0].slice(7));
+      for(const d of dialogs().reverse())if(!wantedDialogs.includes(d.id))d.close();
+      const tab=value('tab')||'tab-home';
+      if(state.tab!==tab)selectAppTab(tab,{mode:value('reader')?'deep':'index',focus});
+      if(tab==='tab-mushaf'){
+        if(value('reader'))window.restorePrintNavigation?.({page:value('reader'),end:has('khatm')?2:has('waqf')?1:0,tools:has('tools'),focus});
+        else window.openMushafIndex?.(focus);
+        window.restorePrintPick?.(value('pick')||'');
+      }
+      if(tab==='tab-audio'){
+        const reciter=RECITERS.find(r=>r.id===value('reciter'));
+        if(reciter&&(!visible('reciterSurahView')||state.reciter?.id!==reciter.id))openReciter(reciter);
+        else if(!reciter&&visible('reciterSurahView'))$('#backToReciters').click();
+      }
+      if(tab==='tab-adhkar'){
+        const category=value('adhkar');
+        if(category&&Object.hasOwn(CATS,category)&&(adhkarCat!==category||!visible('adhkarListView')))openAdhkar(category);
+        else if(!category&&visible('adhkarListView'))$('#backToAdhkar').click();
+      }
+      for(const id of wantedDialogs){const d=document.getElementById(id);if(d instanceof HTMLDialogElement&&!d.open)d.showModal();}
+    }finally{applying=false;}
+  }
+  function start(){
+    if(!bootPath)write('replaceState',home);
+    const observer=new MutationObserver(sync);
+    for(const id of ['printView','printTools','waqfPage','khatmPage','reciterSurahView','adhkarListView']){
+      observer.observe($('#'+id),{attributes:true,attributeFilter:['class']});
+    }
+    for(const d of document.querySelectorAll('dialog'))observer.observe(d,{attributes:true,attributeFilter:['open']});
+    window.addEventListener('popstate',e=>{
+      const path=read(e.state);if(!path)return;
+      if(pending){const next=pending;pending=null;const common=depth(path,next);if(common<path.length){pending=next;history.go(common-path.length);}else extend(common,next);return;}
+      restore(path);
+    });
+    active=true;
+    return bootPath;
+  }
+  let queued=false;
+  return {start,bootPath,restore:path=>{
+    // Modal and tool layers are transient; a reload restores only the view.
+    restore(path.filter(([kind])=>kind!=='tools'&&kind!=='pick'&&!kind.startsWith('dialog:')),false);
+    sync();
+  },changed(){
+    if(queued)return;queued=true;queueMicrotask(()=>{queued=false;sync();});
+  }};
+})();
+window.sakinaResumeNavigation=!!appHistory.bootPath;
 const tabPositions=new Map();
 function selectAppTab(tab,{mode,focus=true}={}){
   if(state.tab!==tab)tabPositions.set(state.tab,window.scrollY);state.tab=tab;
@@ -128,6 +226,7 @@ function selectAppTab(tab,{mode,focus=true}={}){
     if(mode==='resume'&&PRINT_STARTS.length)window.openDefaultMushaf?.();
   }
   window.scrollTo({top:tab==='tab-mushaf'||tab==='tab-home'||tab==='tab-about'?0:(tabPositions.get(tab)||0),behavior:'instant'});
+  appHistory.changed();
   if(focus){const target=tab==='tab-mushaf'&&mode==='resume'&&!$('#printView').classList.contains('hidden')?$('#printSheet'):document.getElementById(tab)?.querySelector('h2');if(target){if(!target.hasAttribute('tabindex'))target.tabIndex=-1;target.focus({preventScroll:true});}}
 }
 function bindUI(){
@@ -324,6 +423,7 @@ function openReciter(r,remember=false){
   state.reciter=r;$('#reciterView').classList.add('hidden');$('#reciterSurahView').classList.remove('hidden');
   $('#reciterName').textContent=r.name;$('#audioSurahSearch').value='';renderAudioSurahs(QURAN);
   if(remember)writeListen({selected:r.id});
+  appHistory.changed();
 }
 function trackLoaded(){const a=$('#audio');return audioSrc&&a.currentSrc===audioSrc&&a.readyState>=1&&!a.error;}
 function updatePlayerButton(playing){const b=$('#playPause');b.textContent=playing?'⏸':'▶';b.setAttribute('aria-label',playing?'إيقاف التلاوة مؤقتًا':'تشغيل التلاوة');}
@@ -474,6 +574,7 @@ function openAdhkar(cat){
   $('#adhkarHome').classList.add('hidden');$('#adhkarListView').classList.remove('hidden');
   $('#adhkarTitle').textContent=CATS[cat];
   renderAdhkar();
+  appHistory.changed();
   window.scrollTo(0,0);
 }
 function renderAdhkar(){

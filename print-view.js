@@ -75,7 +75,7 @@
     showEndControls(0,p);
     if(reset){window.printStudyReset?.();setZoom(1);setTools(false);window.scrollTo({top:0,behavior:'instant'});}
     const id=++renderId;activeLoad?.abort();activeLoad=new AbortController();const signal=activeLoad.signal;
-    page=p;updatePrintMark(p);try{localStorage.setItem(LAST,String(p));}catch(e){}
+    page=p;appHistory.changed();updatePrintMark(p);try{localStorage.setItem(LAST,String(p));}catch(e){}
     const topSurah=QURAN[Math.floor(PRINT_STARTS[p-1]/1000)-1];
     $('#printSurahTitle').textContent=topSurah?`سورة ${topSurah.name}`:'';
     $('#printPageLabel').textContent=`الصفحة ${AR(p)}`;$('#printPageNum').textContent=`﴿ ${AR(p)} ﴾`;
@@ -162,6 +162,15 @@
     window.scrollTo({top:0,behavior:'instant'});if(focus)(saved?$('#surahListView [data-seg="segSaved"]'):$('#openPrintIndex')).focus({preventScroll:true});
   }
   window.openMushafIndex=(focus=true)=>{if(inView())leave(false,focus);};
+  window.readPrintNavigation=()=>({page,end:endMatter});
+  window.restorePrintNavigation=({page:target,end,tools,focus})=>{
+    if(!inView())enter(target);
+    else if(!end&&(target!==page||endMatter))showPage(target);
+    if(end&&end!==endMatter)showEnd(end);
+    const focused=focus&&$('#printTools').contains(document.activeElement);
+    setTools(tools);
+    if(focused&&!tools)$('#printSheet').focus({preventScroll:true});
+  };
   const saveStatus=text=>$('#printSaveStatus').textContent=text;
   function buttonState({saved=false,have=0,total=0}={}){
     $('#printSavePage').classList.toggle('hidden',!downloadPage);

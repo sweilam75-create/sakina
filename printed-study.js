@@ -56,8 +56,10 @@
    const a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';a.className='study-source-link';host.append(a);
  }
  const dataError=()=>navigator.onLine?'تعذّر تحميل البيانات. أغلق اللوحة وحاول مجددًا.':'هذا المحتوى غير محفوظ على الجهاز. نزّل حزمة الدراسة عندما يتوفر اتصال.';
- function setPick(v){pick=v;document.body.classList.toggle('print-study-pick',!!v);$('#printStudyPick').setAttribute('aria-pressed',String(v==='study'));$('#printAudioPick').setAttribute('aria-pressed',String(v==='audio'));}
+ function setPick(v){pick=v;document.body.classList.toggle('print-study-pick',!!v);$('#printStudyPick').setAttribute('aria-pressed',String(v==='study'));$('#printAudioPick').setAttribute('aria-pressed',String(v==='audio'));appHistory.changed();}
  window.printStudyReset=()=>setPick('');
+ window.readPrintPick=()=>pick;
+ window.restorePrintPick=value=>{if(value!==pick)setPick(value);};
  window.printStudyClear=()=>{paths=[];viewBox=[];setPick('');window.printHighlightVerse(0);};
  window.printStudyMap=source=>{
    const svg=new DOMParser().parseFromString(source,'image/svg+xml').documentElement;
