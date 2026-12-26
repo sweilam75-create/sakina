@@ -39,13 +39,13 @@
     if(!navigator.onLine&&location.origin!=='https://appassets.androidplatform.net')throw Error('Page not saved offline');
     return verifiedPage(await fetch(url,{signal,cache:'no-store'}),ref);
   }
-  async function readPage(p,signal,{warm=false}={}){
-    const cachedOnly=location.origin!=='https://appassets.androidplatform.net'&&!navigator.onLine;
+  const warmCacheOnly=()=>location.origin!=='https://appassets.androidplatform.net'&&!navigator.onLine;
+  async function readPage(p,signal,{warm=false,cachedOnly=false}={}){
     try{return await window.privatePrint1441.obtain(p,{signal,savedOnly:cachedOnly,priority:warm?'low':'auto'});}
     catch(error){
       abortIf(signal);
       // Some browsers stay "online" when there is no route to the host.
-      if(!cachedOnly&&navigator.onLine&&!(error instanceof TypeError))throw error;
+      if(navigator.onLine&&!cachedOnly&&!(error instanceof TypeError))throw error;
       try{return await readLegacyPage(p,signal,{savedOnly:true});}catch(e){throw error;}
     }
   }
@@ -72,11 +72,16 @@
   }
   function prune(wanted){for(const [p,entry] of prepared)if(!wanted.includes(p))discard(p,entry);}
   function prepare(p,warm=false){
-    if(prepared.has(p))return prepared.get(p);
-    const controller=new AbortController(),entry={controller,url:'',value:null};
+    const prior=prepared.get(p);
+    if(prior){
+      // A previously warmed fallback must not outlive recovery of the connection.
+      if(!warm&&navigator.onLine&&prior.warm&&(prior.value?!prior.value.printed1441:prior.cachedOnly))discard(p,prior);
+      else return prior;
+    }
+    const controller=new AbortController(),entry={controller,warm,cachedOnly:warm&&warmCacheOnly(),url:'',value:null};
     const signal=controller.signal;prepared.set(p,entry);
     entry.promise=(async()=>{
-      const verified=await readPage(p,signal,{warm});abortIf(signal);
+      const verified=await readPage(p,signal,{warm,cachedOnly:entry.cachedOnly});abortIf(signal);
       const image=new Image();image.id='printArtwork';image.className='print-artwork';image.draggable=false;
       image.alt=`الصفحة ${AR(p)} من مصحف المدينة النبوية برواية حفص عن عاصم`;
       entry.url=URL.createObjectURL(verified.svg);image.src=entry.url;

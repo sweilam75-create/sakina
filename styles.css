@@ -657,7 +657,9 @@ body.private-print1441.reading #printSheet:not(.is-postscript,.is-zoomed):has(>#
 body.private-print1441.reading #printSheet:not(.is-postscript,.is-zoomed)>#printZoomViewport:not(.hidden){margin-block:auto;flex:none}
 body.private-print1441.reading #printSheet:not(.is-postscript) :is(.print-status,.print-retry){color:#f4f1e7}
 body.private-print1441.reading .print-ornate-page{width:calc(var(--print-zoom,1)*100%);display:block;background:none;border:0;aspect-ratio:auto;padding:0;margin:0}
-body.private-print1441.reading .print-ornate-page .print-plate{width:100%;margin:0;padding:0}
+/* The verified older offline SVG has no painted paper of its own. Keep
+   every plate opaque even when old cached artwork is used over the surround. */
+body.private-print1441.reading .print-ornate-page .print-plate{width:100%;margin:0;padding:0;background:#fff}
 body.private-print1441.reading #printTools{position:fixed;inset-block-start:max(5px,env(safe-area-inset-top));inset-inline:0;width:min(calc(100% - 14px),520px);max-height:calc(100dvh - 12px);overflow:auto;margin-inline:auto;z-index:40}
 body.private-print1441.reading #printToolsKey:not(:focus-visible){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;border:0}
 body.private-print1441.reading #printToolsKey:focus-visible{position:fixed;inset-block-start:5px;inset-inline-start:5px;z-index:41}
