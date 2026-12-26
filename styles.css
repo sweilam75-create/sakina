@@ -647,6 +647,10 @@ body.private-print1441.reading main{max-width:none;padding:0;margin:0}
 body.private-print1441.reading #printView{position:relative;margin:0;padding:0}
 body.private-print1441.reading #printSheet:not(.is-postscript){min-height:100vh;min-height:100dvh;padding:0;margin:0;border:0;border-radius:0;background:#fff;box-shadow:none;outline:none}
 html:has(body.private-print1441.reading #printSheet:not(.is-postscript)),body.private-print1441.reading:has(#printSheet:not(.is-postscript)),body.private-print1441.reading #printSheet:not(.is-postscript){background:#101317}
+/* Split the spare height without scaling or clipping a tall plate. At zoom,
+   keep the existing top-aligned scrolling and panning. */
+body.private-print1441.reading #printSheet:not(.is-postscript,.is-zoomed):has(>#printZoomViewport:not(.hidden)){display:flex;flex-direction:column}
+body.private-print1441.reading #printSheet:not(.is-postscript,.is-zoomed)>#printZoomViewport:not(.hidden){margin-block:auto;flex:none}
 body.private-print1441.reading #printSheet:not(.is-postscript) :is(.print-status,.print-retry){color:#f4f1e7}
 body.private-print1441.reading .print-ornate-page{width:calc(var(--print-zoom,1)*100%);display:block;background:none;border:0;aspect-ratio:auto;padding:0;margin:0}
 body.private-print1441.reading .print-ornate-page .print-plate{width:100%;margin:0;padding:0}
