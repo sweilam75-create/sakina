@@ -1,7 +1,8 @@
 /* A zoomable rendering of the unmodified Hafs printing plates, separate from flexible text. */
 (() => {
   const BASE='data/print/hafs-v1_1_1/', STORE='sakina-print-hafs-v1_1_1', LAST='sakinaLastPrintedPage', PAUSE='sakinaPrintAutoPaused';
-  let manifestPromise, activeLoad, renderId=0, pack, single, page=1, zoom=1, blobUrl='', currentPageBytes=null, endMatter=0;
+  let manifestPromise, renderId=0, pack, single, page=1, zoom=1, shownPage=0, currentPageBytes=null, endMatter=0, warmTimer;
+  const prepared=new Map();
   const inView=()=>state.tab==='tab-mushaf'&&!$('#printView').classList.contains('hidden');
   const scale=()=>window.visualViewport?.scale||1;
   const file=p=>new URL(`${BASE}${pad3(p)}.svg.gz`,location.href).href;
@@ -38,12 +39,13 @@
     if(!navigator.onLine&&location.origin!=='https://appassets.androidplatform.net')throw Error('Page not saved offline');
     return verifiedPage(await fetch(url,{signal,cache:'no-store'}),ref);
   }
-  async function readPage(p,signal){
-    try{return await window.privatePrint1441.obtain(p,{signal});}
+  async function readPage(p,signal,{warm=false}={}){
+    const cachedOnly=location.origin!=='https://appassets.androidplatform.net'&&!navigator.onLine;
+    try{return await window.privatePrint1441.obtain(p,{signal,savedOnly:cachedOnly,priority:warm?'low':'auto'});}
     catch(error){
       abortIf(signal);
       // Some browsers stay "online" when there is no route to the host.
-      if(navigator.onLine&&!(error instanceof TypeError))throw error;
+      if(!cachedOnly&&navigator.onLine&&!(error instanceof TypeError))throw error;
       try{return await readLegacyPage(p,signal,{savedOnly:true});}catch(e){throw error;}
     }
   }
@@ -61,44 +63,89 @@
     $('#printGestureHint').textContent=zoom===1?'اسحب للتقليب، وكبّر بإصبعين. المس الصفحة لإخفاء الأدوات.':'حرّك الصفحة أفقيًا وهي مكبّرة. اختر ملء العرض لتعود للتقليب.';
     if(zoom===1)$('#printZoomViewport').scrollLeft=0;
   }
-  function clearImage(){
-    window.printStudyClear?.();
-    $('#printZoomViewport').classList.add('hidden');
-    $('#printArtwork').classList.add('hidden');
-    $('#printArtwork').removeAttribute('src');
-    if(blobUrl)URL.revokeObjectURL(blobUrl);
-    blobUrl='';currentPageBytes=null;
+  // An opt-in saved page stays saved; preloading neighbours uses RAM only.
+  // Keep the current, next and previous images decoded, plus one already
+  // decoded trailing page for a quick reversal. Abort obsolete loads.
+  function discard(p,entry){
+    entry.controller.abort();if(entry.url)URL.revokeObjectURL(entry.url);
+    prepared.delete(p);
   }
+  function prune(wanted){for(const [p,entry] of prepared)if(!wanted.includes(p))discard(p,entry);}
+  function prepare(p,warm=false){
+    if(prepared.has(p))return prepared.get(p);
+    const controller=new AbortController(),entry={controller,url:'',value:null};
+    const signal=controller.signal;prepared.set(p,entry);
+    entry.promise=(async()=>{
+      const verified=await readPage(p,signal,{warm});abortIf(signal);
+      const image=new Image();image.id='printArtwork';image.className='print-artwork';image.draggable=false;
+      image.alt=`الصفحة ${AR(p)} من مصحف المدينة النبوية برواية حفص عن عاصم`;
+      entry.url=URL.createObjectURL(verified.svg);image.src=entry.url;
+      const [source]=await Promise.all([verified.source||verified.svg.text(),image.decode()]);abortIf(signal);
+      return entry.value={image,source,bytes:verified.bytes,printed1441:verified.printed1441};
+    })().catch(error=>{if(prepared.get(p)===entry)discard(p,entry);throw error;});
+    entry.promise.catch(()=>{});return entry;
+  }
+  function trail(p,direction){
+    const trailing=p-2*direction;
+    return prepared.get(trailing)?.value?trailing:0;
+  }
+  function warmAround(p,direction){
+    clearTimeout(warmTimer);
+    if(document.hidden||(navigator.onLine&&navigator.connection?.saveData))return;
+    warmTimer=setTimeout(async()=>{
+      const relevant=()=>p===shownPage&&p===page&&inView()&&!endMatter&&!document.hidden;
+      if(!relevant())return;
+      // Favour the current reading direction on a slow link. Don't make one
+      // page wait for both images to compete for the same bandwidth.
+      const likely=p+direction,other=p-direction;
+      try{if(likely>=1&&likely<=604)await prepare(likely,true).promise;}catch(e){}
+      if(relevant()&&other>=1&&other<=604)prepare(other,true);
+    },65);
+  }
+  function clearImage(){
+    window.printStudyClear?.();$('#printZoomViewport').classList.add('hidden');
+    const art=$('#printArtwork');art.classList.add('hidden');
+    if(prepared.get(shownPage)?.value?.image!==art)art.removeAttribute('src');
+    shownPage=0;currentPageBytes=null;$('#printSheet').removeAttribute('aria-busy');
+  }
+  function closeImages(){clearTimeout(warmTimer);prune([]);clearImage();}
   async function showPage(p,{reset=true,keepAudio=false}={}){
     if(!Number.isInteger(p)||p<1||p>604)return;
     if(!keepAudio)window.printVerseAudioStop?.();
+    const previous=shownPage, direction=p<previous?-1:1;
+    if(p===previous&&currentPageBytes&&!endMatter&&reset){
+      window.printStudyReset?.();setZoom(1);setTools(false);window.scrollTo({top:0,behavior:'instant'});warmAround(p,direction);return true;
+    }
     showEndControls(0,p);
     if(reset){window.printStudyReset?.();setZoom(1);setTools(false);window.scrollTo({top:0,behavior:'instant'});}
-    const id=++renderId;activeLoad?.abort();activeLoad=new AbortController();const signal=activeLoad.signal;
+    clearTimeout(warmTimer);
+    const id=++renderId;
+    prune([p,p-1,p+1,previous,trail(p,direction)]);
+    const status=$('#printStatus'),sheet=$('#printSheet');
+    const adjacent=previous>0&&Math.abs(p-previous)===1;
+    if(!adjacent)clearImage();else{window.printStudyClear?.();currentPageBytes=null;}
     page=p;appHistory.changed();updatePrintMark(p);try{localStorage.setItem(LAST,String(p));}catch(e){}
     const topSurah=QURAN[Math.floor(PRINT_STARTS[p-1]/1000)-1];
     $('#printSurahTitle').textContent=topSurah?`سورة ${topSurah.name}`:'';
     $('#printPageLabel').textContent=`الصفحة ${AR(p)}`;$('#printPageNum').textContent=`﴿ ${AR(p)} ﴾`;
     $('#printJump').value=AR(p);$('#printRetry').classList.add('hidden');$('#printFallback').classList.add('hidden');
     const editionStatus=$('#printEditionStatus');editionStatus.classList.add('hidden');
-    const status=$('#printStatus');status.classList.remove('hidden');status.textContent='جارٍ فتح الصفحة…';
-    clearImage();
+    sheet.setAttribute('aria-busy','true');status.classList.toggle('hidden',adjacent);status.textContent='جارٍ فتح الصفحة…';
     try{
-      const verified=await readPage(p,signal);
+      const entry=prepare(p);
+      // Use the prepared element itself, so a ready page doesn't decode a second time.
+      const verified=entry.value||await entry.promise;
       if(id!==renderId)return;
-      blobUrl=URL.createObjectURL(verified.svg);
-      const source=window.printStudyMap?(verified.source||new TextDecoder().decode(await verified.svg.arrayBuffer())):'';
-      if(id!==renderId)return;
-      const art=$('#printArtwork');art.alt=`الصفحة ${AR(p)} من مصحف المدينة النبوية برواية حفص عن عاصم`;art.src=blobUrl;
-      await art.decode();
-      if(id!==renderId)return;
-      if(source)window.printStudyMap(source);
-      currentPageBytes=verified.bytes;
+      const old=$('#printArtwork'),art=verified.image;
+      if(old!==art)old.replaceWith(art);
+      if(verified.source)window.printStudyMap?.(verified.source);
+      currentPageBytes=verified.bytes;shownPage=p;
       if(!verified.printed1441){editionStatus.textContent='صفحة محفوظة من الطبعة السابقة (دون إنترنت).';editionStatus.classList.remove('hidden');}
-      art.classList.remove('hidden');$('#printZoomViewport').classList.remove('hidden');status.classList.add('hidden');return true;
+      art.classList.remove('hidden');$('#printZoomViewport').classList.remove('hidden');status.classList.add('hidden');sheet.removeAttribute('aria-busy');
+      prune([p,p-1,p+1,trail(p,direction)]);warmAround(p,direction);return true;
     }catch(e){
       if(id!==renderId||e.name==='AbortError')return;
-      clearImage();status.textContent=navigator.onLine?'تعذّر فتح هذه الصفحة المطبوعة.':'هذه الصفحة المطبوعة ليست محفوظة على الجهاز.';
+      clearImage();status.classList.remove('hidden');status.textContent=navigator.onLine?'تعذّر فتح هذه الصفحة المطبوعة.':'هذه الصفحة المطبوعة ليست محفوظة على الجهاز.';
       $('#printRetry').classList.toggle('hidden',!navigator.onLine);$('#printFallback').classList.remove('hidden');
     }
   }
@@ -119,7 +166,7 @@
     $('#printSheet').setAttribute('aria-label',section?'ملحق ختام المصحف':'الصفحة المطبوعة');
   }
   function showEnd(section){
-    ++renderId;activeLoad?.abort();window.printVerseAudioStop?.();window.printStudyReset?.();clearImage();
+    ++renderId;window.printVerseAudioStop?.();window.printStudyReset?.();closeImages();
     setZoom(1);setTools(false);
     for(const sel of ['#printStatus','#printRetry','#printFallback'])$(sel).classList.add('hidden');
     $('#printSurahTitle').textContent='';
@@ -155,7 +202,7 @@
     document.body.classList.add('reading');showPage(p);$('#printSheet').focus({preventScroll:true});
   }
   function leave(saved=false,focus=true){
-    window.printVerseAudioStop?.();window.printStudyReset?.();setTools(false);++renderId;activeLoad?.abort();clearImage();$('#printView').classList.add('hidden');
+    window.printVerseAudioStop?.();window.printStudyReset?.();setTools(false);++renderId;closeImages();$('#printView').classList.add('hidden');
     $('#surahListView').classList.remove('hidden');document.body.classList.remove('reading');if(PRINT_STARTS.length)renderMarks();
     if(saved)$('#surahListView [data-seg="segSaved"]').click();
     else if($('#surahListView [data-seg="segSaved"]').classList.contains('active'))window.renderSavedPages();
@@ -233,6 +280,7 @@
     $('#printZoomReset').onclick=()=>{setZoom(1);setTools(false);};
     const tools=$('#printTools'),key=$('#printToolsKey'),sheet=$('#printSheet');
     const toggle=()=>setTools(tools.classList.contains('hidden'));
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(warmTimer);prune([page,shownPage]);}else if(inView()&&shownPage&&!endMatter)warmAround(shownPage,1);});
     key.onclick=()=>{toggle();if(!tools.classList.contains('hidden'))$('#printIndex').focus({preventScroll:true});};
     $('#printCloseTools').onclick=e=>{setTools(false);if(e.detail===0)key.focus({preventScroll:true});};
     const jump=()=>{const v=latinDigits($('#printJump').value.trim());if(/^\d{1,3}$/.test(v)&&+v>=1&&+v<=604)showPage(+v);else toast('اكتب رقم صفحة من ١ إلى ٦٠٤');};

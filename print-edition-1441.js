@@ -31,13 +31,13 @@
       try{await cache.put(k,duplicate);}catch(e){}return m;
     })().catch(e=>{ready=null;throw e;});
   }
-  async function bytes(cache,path,hash,length,signal){
+  async function bytes(cache,path,hash,length,signal,{savedOnly=false,priority='auto'}={}){
     const k=url(path);assertActive(signal);
     const chk=async r=>{if(!r.ok)throw Error('Edition page unavailable');const v=await r.arrayBuffer();if(v.byteLength!==length||await h(v)!==hash)throw Error('Edition fingerprint mismatch');return v;};
     const cached=await cache.match(k);if(cached){try{return await chk(cached);}catch(e){await cache.delete(k);}}
-    assertActive(signal);return chk(await fetch(k,{signal,cache:'no-store'}));
+    assertActive(signal);if(savedOnly)throw Error('Page not saved offline');return chk(await fetch(k,{signal,cache:'no-store',priority}));
   }
-  async function geometry(cache,p,row,signal){return bytes(cache,name(p,'json'),row[2],row[3],signal);}
+  async function geometry(cache,p,row,signal,options){return bytes(cache,name(p,'json'),row[2],row[3],signal,options);}
   function unpackGeometry(g,p){
     const j=JSON.parse(new TextDecoder().decode(g)),numeric=a=>Array.isArray(a)&&a.every(Number.isFinite);
     if(j.p!==p||j.paper?.length!==2||!numeric(j.paper)||j.paper.some(v=>v<=0)||j.image?.length!==4||!numeric(j.image)||j.image[2]<=j.image[0]||j.image[3]<=j.image[1]||j.matrix?.length!==2||!j.matrix.every(r=>r.length===3&&numeric(r))||!j.paths?.length||!j.paths.every(([id,d])=>Number.isInteger(id)&&id>=1001&&id<=114006&&/^[MLZ\d\s.,-]+$/i.test(d)))throw Error('Edition geometry invalid');
@@ -52,9 +52,9 @@
     }).join('');
   }
   const dataUrl=blob=>new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>fail(r.error);r.readAsDataURL(blob);});
-  async function obtain(p,{signal}={}){
+  async function obtain(p,{signal,savedOnly=false,priority='auto'}={}){
     const [m,cache]=await Promise.all([manifest(),caches.open(CACHE)]),row=m.pages[p-1];if(!row)throw Error('Invalid edition page');
-    const [png,geo]=await Promise.all([bytes(cache,name(p,'png'),row[0],row[1],signal),geometry(cache,p,row,signal)]);
+    const [png,geo]=await Promise.all([bytes(cache,name(p,'png'),row[0],row[1],signal,{savedOnly,priority}),geometry(cache,p,row,signal,{savedOnly,priority})]);
     assertActive(signal);const j=unpackGeometry(geo,p),[l,t,w,hh]=displayBox(j),[x,y,r,b]=j.image;
     const top=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${l} ${t} ${w} ${hh}" width="${w}" height="${hh}">`;
     const art=`${top}<rect x="${l}" y="${t}" width="${w}" height="${hh}" fill="white"/><image x="${x}" y="${y}" width="${r-x}" height="${b-y}" href="${await dataUrl(new Blob([png],{type:'image/png'}))}" preserveAspectRatio="none"/>${runningTitleCover(p)}</svg>`;

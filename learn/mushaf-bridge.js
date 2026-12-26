@@ -10,8 +10,8 @@
   if(typeof QURAN==='undefined'||!QURAN.length||typeof PRINT_STARTS==='undefined'||!PRINT_STARTS.length||typeof window.findPrintedPage!=='function'||typeof window.openPrintedPage!=='function'){setTimeout(wait,60);return;}
   if(!QURAN[s-1]?.ayahs[a-1])return;
   window.openPrintedPage(window.findPrintedPage(id));
-  const artwork=document.querySelector('#printArtwork');
   function opened(){
+   const artwork=document.querySelector('#printArtwork');
    if(Date.now()>limit)return;
    if(!artwork||artwork.classList.contains('hidden')||!artwork.alt.startsWith('الصفحة '+AR(window.findPrintedPage(id))+' ')){setTimeout(opened,60);return;}
    try{const key='sakina-learn-opened-v1',stored=localStorage.getItem(key),v=stored===null?[]:JSON.parse(stored);if(Array.isArray(v)&&!v.includes(id))localStorage.setItem(key,JSON.stringify([...v.filter(Number.isInteger).slice(-6235),id]));}catch{}
