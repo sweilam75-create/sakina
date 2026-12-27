@@ -83,6 +83,7 @@
         <button class="seg-btn" data-seg="segPages" aria-pressed="false" aria-controls="segPages">الصفحات</button>
         <button class="seg-btn" data-seg="segSaved" aria-pressed="false" aria-controls="segSaved">المحفوظة</button>
         <button class="seg-btn" data-seg="segMarks" aria-pressed="false" aria-controls="segMarks">علاماتي</button>
+        <button class="seg-btn" data-seg="segVerseMarks" aria-pressed="false" aria-controls="segVerseMarks">آياتي</button>
       </div>
       <div id="segSurah" class="seg-pane">
         <div class="search-wrap"><input id="surahSearch" type="search" placeholder="ابحث عن سورة…" autocomplete="off"></div>
@@ -98,6 +99,7 @@
       <div id="segHizb" class="seg-pane hidden"><div id="hizbList" class="surah-list" aria-label="فهرس الأحزاب الستين"></div></div>
       <div id="segSaved" class="seg-pane hidden"><div id="savedPagesList" class="surah-list"></div></div>
       <div id="segMarks" class="seg-pane hidden"><div id="marksList" class="surah-list"></div></div>
+      <div id="segVerseMarks" class="seg-pane hidden"><div id="verseMarksList" class="surah-list" aria-label="الآيات المحفوظة"></div></div>
     </div>
     <section id="printView" class="hidden" aria-label="عرض المصحف المطبوع">
       <button id="printToolsKey" class="reader-tools-key btn ghost" type="button" aria-controls="printTools" aria-expanded="false">أدوات المصحف المطبوع</button>
@@ -296,7 +298,7 @@
   <header class="sheet-head"><span class="sheet-handle" aria-hidden="true"></span><div class="sheet-title-row"><div><p class="sheet-eyebrow" id="previewVerseRef"></p><h2 id="printStudyTitle">تفسير الآية</h2><a id="learnCurrentAyah" class="btn ghost" hidden>علّمني هذه الآية</a></div><button class="close-sheet" aria-label="إغلاق" type="button">×</button></div></header>
   <div class="sheet-body">
     <p id="previewVerse" class="study-verse"></p>
-    <div class="print-study-actions print-ayah-links"><button class="btn ghost" id="printPlaySelected" type="button">استمع للآية</button><a class="btn ghost" id="printReflectSelected">التدبر</a></div>
+    <div class="print-study-actions print-ayah-links"><button class="btn ghost" id="printPlaySelected" type="button">استمع للآية</button><a class="btn ghost" id="printReflectSelected">التدبر</a><button class="btn ghost" id="printSaveVerse" type="button" aria-pressed="false">احفظ الآية</button></div>
     <div class="preview-tabs" id="previewBooks" role="group" aria-label="خيارات التفسير"><button type="button" data-book="m">الميسّر</button><button type="button" data-book="k">ابن كثير</button><button type="button" data-book="t">الطبري</button><button type="button" data-book="b">البغوي</button><button type="button" data-book="s">السعدي</button><button type="button" data-book="asbab" id="previewAsbab" class="hidden">أسباب النزول</button></div>
     <div id="previewExplanation" class="study-text" aria-live="polite"></div>
     <p id="previewStudyCredit" class="hint"></p>
@@ -315,7 +317,7 @@
 </dialog>
 <div id="toast" class="toast hidden"></div>
 
-<script src="app.js?v=1441-back4" defer></script>
+<script src="app.js?v=1441-ayah1" defer></script>
 <script src="print-edition-1441.js?v=1441-warm6" defer></script>
 <script src="print-view.js?v=1441-paper7" defer></script>
 <script src="printed-study.js?v=1441-back4" defer></script>

@@ -359,6 +359,7 @@ function renderIndex(){
     b.onclick=()=>openPage(p);j.appendChild(b);
   });
   renderMarks();
+  renderVerseMarks();
 }
 function renderHizbIndex(){
   if(hizbRendered||hizbLoad)return;
@@ -394,6 +395,59 @@ function renderMarks(){
     b.onclick=()=>openPage(page);el.appendChild(b);
   });
 }
+
+
+/* ---------- saved verses: «آياتي» ---------- */
+const VERSE_MARKS='sakinaPrintVerseMarks';
+function verseMarks(){
+  const raw=lsJ(VERSE_MARKS,null);
+  if(!Array.isArray(raw))return [];
+  return raw.filter(x=>Number.isInteger(x&&x.n)&&x.n>=1001&&x.n<=114999&&x.n%1000>=1);
+}
+function sheetVerse(){
+  const a=$('#learnCurrentAyah'),m=a&&/ayah=(\d{1,3}):(\d{1,3})/.exec(a.getAttribute('href')||'');
+  return m?+m[1]*1000+ +m[2]:0;
+}
+function updateVerseMarkButton(n){
+  const b=$('#printSaveVerse');if(!b)return;
+  const on=!!n&&verseMarks().some(x=>x.n===n);
+  b.setAttribute('aria-pressed',String(on));
+  b.textContent=on?'✓ في آياتي':'احفظ الآية';
+}
+function toggleVerseMark(n){
+  if(!n)return;
+  const m=verseMarks(),i=m.findIndex(x=>x.n===n);
+  if(i>=0){m.splice(i,1);toast('أُزيلت الآية من «آياتي»');}
+  else if(m.length>=500){toast('بلغت حدّ ٥٠٠ آية محفوظة. أزل بعضها أولًا.');return;}
+  else{m.push({n,t:Date.now()});toast('حُفظت الآية في «آياتي»');}
+  try{localStorage.setItem(VERSE_MARKS,JSON.stringify(m));}
+  catch(e){toast('تعذّر الحفظ: مساحة التخزين ممتلئة.');return;}
+  updateVerseMarkButton(n);renderVerseMarks();
+}
+function renderVerseMarks(){
+  const el=$('#verseMarksList');if(!el)return;
+  el.replaceChildren();
+  const list=verseMarks().sort((a,b)=>a.n-b.n);
+  if(!list.length){const hint=document.createElement('p');hint.className='hint';hint.textContent='لا آيات محفوظة بعد. اضغط «تفسير آية باللمس» أو «قائمة الآيات»، اختر آية، ثم «احفظ الآية».';el.appendChild(hint);return;}
+  for(const x of list){
+    const s=QURAN[Math.floor(x.n/1000)-1];if(!s||!s.ayahs[x.n%1000-1])continue;
+    const a=x.n%1000,p=window.findPrintedPage(x.n);
+    const b=document.createElement('button');b.type='button';b.className='surah-item';b.dataset.verse=x.n;
+    b.setAttribute('aria-label',`سورة ${s.name}، الآية ${AR(a)}، صفحة ${AR(p)}`);
+    const num=document.createElement('span');num.className='surah-num';num.textContent=AR(a);
+    const name=document.createElement('span');name.className='surah-name';name.textContent=s.name;
+    const meta=document.createElement('span');meta.className='surah-meta';meta.textContent=`الآية ${AR(a)} · ص ${AR(p)}`;
+    b.append(num,name,meta);
+    b.onclick=()=>openPage(p);
+    el.appendChild(b);
+  }
+}
+(function wireVerseMarks(){
+  const b=$('#printSaveVerse'),ref=$('#previewVerseRef');
+  if(b)b.onclick=()=>toggleVerseMark(sheetVerse());
+  if(ref)new MutationObserver(()=>updateVerseMarkButton(sheetVerse())).observe(ref,{childList:true,subtree:true,characterData:true});
+  window.addEventListener('storage',e=>{if(e.key===VERSE_MARKS||e.key===null){renderVerseMarks();updateVerseMarkButton(sheetVerse());}});
+})();
 
 /* ---------- audio ---------- */
 const audioBusy=new Set();
