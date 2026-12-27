@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1441-paper7">
+<link rel="stylesheet" href="styles.css?v=1441-mark1">
 </head>
 <body class="private-print1441 home-active">
 
@@ -106,8 +106,11 @@
       <div id="printTools" class="reading-tools-overlay print-tools hidden" aria-label="أدوات المصحف المطبوع">
         <div class="read-toolbar">
           <button id="printIndex" class="btn ghost" type="button">‹ الفهرس</button>
-          <button id="printMark" class="btn ghost" type="button" aria-pressed="false">علامة</button>
           <button id="printCloseTools" class="btn ghost" type="button" aria-label="إخفاء أدوات المصحف المطبوع">×</button>
+        </div>
+        <div class="print-tools-grid print-mark-actions" role="group" aria-label="علامة موضع القراءة">
+          <button id="printMark" class="btn ghost" type="button" aria-pressed="false">حفظ علامة</button>
+          <button id="printMarkJump" class="btn ghost" type="button" disabled>انتقال إلى العلامة</button>
         </div>
         <div class="print-tools-grid">
           <label class="print-field"><span>الصفحة</span><input id="printJump" type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="رقم الصفحة المطبوعة"></label>
@@ -127,7 +130,7 @@
       <div class="page-head print-head" hidden><span id="printSurahTitle"></span><strong id="printPageLabel" aria-live="polite"></strong><span>رواية حفص</span></div>
       <div id="printSheet" class="page-sheet print-sheet" tabindex="-1" role="region" aria-label="الصفحة المطبوعة" aria-keyshortcuts="ArrowRight ArrowLeft">
         <div id="printStatus" class="print-status" role="status">جارٍ فتح الصفحة…</div>
-        <div id="printZoomViewport" class="print-zoom-viewport hidden"><div class="print-ornate-page"><div class="print-plate"><img id="printArtwork" class="print-artwork hidden" draggable="false" alt=""><svg id="printSelection" aria-hidden="true" focusable="false"><path id="printSelectionPath"/></svg></div></div></div>
+        <div id="printZoomViewport" class="print-zoom-viewport hidden"><div class="print-ornate-page"><div class="print-plate"><img id="printArtwork" class="print-artwork hidden" draggable="false" alt=""><span id="printRibbon" class="print-ribbon hidden" aria-hidden="true"></span><svg id="printSelection" aria-hidden="true" focusable="false"><path id="printSelectionPath"/></svg></div></div></div>
         <button id="printRetry" class="btn ghost print-retry hidden" type="button">إعادة المحاولة</button>
         <button id="printFallback" class="btn ghost print-retry hidden" type="button">الصفحات المحفوظة</button>
       <div id="printEndMatter" class="print-end hidden">
@@ -317,9 +320,9 @@
 </dialog>
 <div id="toast" class="toast hidden"></div>
 
-<script src="app.js?v=1441-ayah1" defer></script>
+<script src="app.js?v=1441-mark2" defer></script>
 <script src="print-edition-1441.js?v=1441-warm6" defer></script>
-<script src="print-view.js?v=1441-paper7" defer></script>
+<script src="print-view.js?v=1441-mark1" defer></script>
 <script src="printed-study.js?v=1441-back4" defer></script>
 <script src="learn/mushaf-bridge.js?v=1441-warm6" defer></script>
 <script type="module" src="print-audio.mjs?v=36"></script>

@@ -279,6 +279,7 @@
     $('#openPrintIndex').onclick=window.openDefaultMushaf;
     $('#printIndex').onclick=()=>leave(false);$('#printFallback').onclick=()=>leave(true);
     $('#printMark').onclick=()=>togglePrintMark(page);
+    $('#printMarkJump').onclick=()=>{const target=window.printNewestMark?.();if(target)window.openPrintedPage(target);};
     $('#printRetry').onclick=e=>{e.stopPropagation();showPage(page,{reset:false});};
     $('#printZoomIn').onclick=()=>{setZoom(zoom+.5);setTools(false);};
     $('#printZoomOut').onclick=()=>{setZoom(zoom-.5);setTools(false);};
