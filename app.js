@@ -330,6 +330,7 @@ function togglePrintMark(page){
   const m=marks(),i=m.findIndex(x=>x.page===page);
   if(i>=0){m.splice(i,1);toast('أُزيلت علامة الصفحة');}else{m.push({page,t:Date.now()});toast(`حُفظت العلامة: صفحة ${AR(page)}`);}
   localStorage.setItem(PRINT_MARKS,JSON.stringify(m));updatePrintMark(page);renderMarks();
+  return m.some(x=>x.page===page);
 }
 function newestMark(){let best=0,at=-1;for(const x of marks()){const t=Number(x.t)||0;if(t>=at){at=t;best=Number(x.page)||0;}}return best;}
 window.printNewestMark=newestMark;
