@@ -327,19 +327,23 @@ function marks(){
   return converted;
 }
 function togglePrintMark(page){
-  const m=marks(),i=m.findIndex(x=>x.page===page);
-  if(i>=0){m.splice(i,1);toast('أُزيلت علامة الصفحة');}else{m.push({page,t:Date.now()});toast(`حُفظت العلامة: صفحة ${AR(page)}`);}
+  const m=marks(),i=m.findIndex(x=>x.page===page),latest=newestMark();
+  if(i>=0&&page===latest){m.splice(i,1);toast('أُزيلت علامة الصفحة');}
+  else if(i>=0){m[i]={page,t:Date.now()};toast(`حُفظت العلامة: صفحة ${AR(page)}`);}
+  else{m.push({page,t:Date.now()});toast(`حُفظت العلامة: صفحة ${AR(page)}`);}
   localStorage.setItem(PRINT_MARKS,JSON.stringify(m));updatePrintMark(page);renderMarks();
-  return m.some(x=>x.page===page);
+  return newestMark()===page;
 }
 function newestMark(){let best=0,at=-1;for(const x of marks()){const t=Number(x.t)||0;if(t>=at){at=t;best=Number(x.page)||0;}}return best;}
 window.printNewestMark=newestMark;
 function updatePrintMark(page){
-  const on=marks().some(x=>x.page===page),b=$('#printMark');
+  // The ribbon marks the reading position only: it shows on the page saved most recently,
+  // while older saved places stay in «علاماتي» and remain reachable from there.
+  const latest=newestMark(),on=latest===page,b=$('#printMark');
   if(b){b.setAttribute('aria-pressed',String(on));b.textContent=on?'✓ محفوظة':'حفظ علامة';}
   const ribbon=$('#printRibbon');if(ribbon)ribbon.classList.toggle('hidden',!on);
   const jump=$('#printMarkJump');
-  if(jump){const newest=newestMark();jump.disabled=!newest;jump.setAttribute('aria-disabled',String(!newest));jump.title=newest?`الانتقال إلى آخر علامة محفوظة: صفحة ${AR(newest)}`:'لا علامة محفوظة بعد. اضغط «حفظ علامة».';}
+  if(jump){const newest=latest;jump.disabled=!newest;jump.setAttribute('aria-disabled',String(!newest));jump.title=newest?`الانتقال إلى آخر علامة محفوظة: صفحة ${AR(newest)}`:'لا علامة محفوظة بعد. اضغط «حفظ علامة».';}
 }
 let pageIndexData=null;
 function latinDigits(s){return s.replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15);}
