@@ -658,7 +658,9 @@ html:has(body.private-print1441.reading #printSheet:not(.is-postscript)),body.pr
    keep the existing top-aligned scrolling and panning. */
 body.private-print1441.reading #printSheet:not(.is-postscript,.is-zoomed):has(>#printZoomViewport:not(.hidden)){display:flex;flex-direction:column}
 body.private-print1441.reading #printSheet:not(.is-postscript,.is-zoomed)>#printZoomViewport:not(.hidden){margin-block:auto;flex:none}
-body.private-print1441.reading #printSheet:not(.is-postscript) :is(.print-status,.print-retry){color:#f4f1e7}
+body.private-print1441.reading #printSheet:not(.is-postscript) :is(.print-status){color:#f4f1e7;white-space:pre-line}
+body.private-print1441.reading #printSheet:not(.is-postscript) :is(.print-retry){background:#f4f1e7;color:var(--mushaf-navy);border:1px solid #f4f1e7}
+body.private-print1441.reading .print-edition-note{color:#f4f1e7;text-align:center;font-size:.8rem;line-height:1.5;margin:8px 10px 2px}
 body.private-print1441.reading .print-ornate-page{width:calc(var(--print-zoom,1)*100%);display:block;background:none;border:0;aspect-ratio:auto;padding:0;margin:0}
 /* The verified older offline SVG has no painted paper of its own. Keep
    every plate opaque even when old cached artwork is used over the surround. */

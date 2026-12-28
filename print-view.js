@@ -107,6 +107,55 @@
       if(relevant()&&other>=1&&other<=604)prepare(other,true);
     },65);
   }
+  // Automatic offline preparation. Pages are stored as they are read, then the pages ahead are
+  // filled in quietly while the reader stays connected, so nothing has to be downloaded by hand.
+  const AUTO_METERED_LIMIT=20;
+  let autoFill=null,autoFillStop=false,autoFillSaved=0,autoQuotaNoted=false;
+  const autoMetered=()=>{const t=navigator.connection?.type;return !(t==='wifi'||t==='ethernet');};
+  const autoReady=()=>navigator.onLine&&!navigator.connection?.saveData&&!autoFillStop;
+  async function autoStore(pages){
+    const api=window.privatePrint1441;if(!api?.autoSave||!autoReady())return 0;
+    try{
+      const result=await api.autoSave(pages);
+      autoFillSaved+=result?.saved||0;
+      if(result?.saved){window.printRefreshSavedCount?.();if(!autoQuotaNoted)autoNoteSaved();}
+      return result?.checked||0;
+    }catch(e){
+      if(e.name==='QuotaExceededError'){autoFillStop=true;if(!autoQuotaNoted){autoQuotaNoted=true;toast('المساحة على الجهاز لا تكفي لحفظ المزيد من الصفحات.');}}
+      return 0;
+    }
+  }
+  let autoHintShown=false;
+  function autoNoteSaved(){
+    if(autoHintShown||!inView()||endMatter||document.hidden)return;
+    const note=$('#printEditionStatus');
+    if(!note||!note.classList.contains('hidden'))return;
+    autoHintShown=true;
+    note.textContent='تُحفظ الصفحات تلقائيًا للقراءة دون إنترنت وأنت متصل.';
+    note.classList.remove('hidden');
+    setTimeout(()=>{if(note.textContent.startsWith('تُحفظ الصفحات تلقائيًا')){note.textContent='';note.classList.add('hidden');}},6000);
+  }
+  function autoPrepare(p,direction){
+    if(!autoReady())return;
+    const ahead=[p+direction,p+2*direction].filter(v=>v>=1&&v<=604);
+    autoStore([p,...ahead]).then(checked=>{if(checked)fillAhead(p+direction,direction);}).catch(()=>{});
+  }
+  function fillAhead(from,direction){
+    if(autoFill||!autoReady()||!inView()||document.hidden)return;
+    autoFill=(async()=>{
+      let p=from;
+      while(p>=1&&p<=604&&autoReady()&&inView()&&!document.hidden){
+        if(autoMetered()&&autoFillSaved>=AUTO_METERED_LIMIT)break;
+        // Never compete with the page the reader is opening.
+        if($('#printSheet').hasAttribute('aria-busy')){await new Promise(r=>setTimeout(r,700));continue;}
+        const batch=[];
+        for(let i=0;i<2&&p>=1&&p<=604;i++,p+=direction)batch.push(p);
+        const checked=await autoStore(batch);
+        if(checked<batch.length)break;
+        await new Promise(r=>setTimeout(r,1600));
+      }
+    })().finally(()=>{autoFill=null;});
+  }
   function clearImage(){
     window.printStudyClear?.();$('#printZoomViewport').classList.add('hidden');
     const art=$('#printArtwork');art.classList.add('hidden');
@@ -145,12 +194,14 @@
       if(old!==art)old.replaceWith(art);
       if(verified.source)window.printStudyMap?.(verified.source);
       currentPageBytes=verified.bytes;shownPage=p;
-      if(!verified.printed1441){editionStatus.textContent='صفحة محفوظة من الطبعة السابقة (دون إنترنت).';editionStatus.classList.remove('hidden');}
+      if(!verified.printed1441){editionStatus.textContent='هذه الصفحة محفوظة من الطبعة السابقة، بلا زخرفة الطبعة الحالية. افتح التطبيق مرة وأنت متصل لتحل محلها الصفحة المزخرفة.';editionStatus.classList.remove('hidden');}
+      else if(editionStatus.textContent.startsWith('هذه الصفحة محفوظة من الطبعة السابقة')){editionStatus.textContent='';editionStatus.classList.add('hidden');}
       art.classList.remove('hidden');$('#printZoomViewport').classList.remove('hidden');status.classList.add('hidden');sheet.removeAttribute('aria-busy');
-      prune([p,p-1,p+1,trail(p,direction)]);warmAround(p,direction);return true;
+      prune([p,p-1,p+1,trail(p,direction)]);warmAround(p,direction);autoPrepare(p,direction);return true;
     }catch(e){
       if(id!==renderId||e.name==='AbortError')return;
-      clearImage();status.classList.remove('hidden');status.textContent=navigator.onLine?'تعذّر فتح هذه الصفحة المطبوعة.':'هذه الصفحة المطبوعة ليست محفوظة على الجهاز.';
+      clearImage();status.classList.remove('hidden');
+      status.textContent=navigator.onLine?'تعذّر فتح هذه الصفحة المطبوعة. تأكّد من الاتصال ثم أعد المحاولة.':'هذه الصفحة ليست محفوظة على الجهاز بعد.\nتُحفظ الصفحات تلقائيًا وأنت تقرأ متصلًا، وتجد المحفوظ في «الصفحات المحفوظة».';
       $('#printRetry').classList.toggle('hidden',!navigator.onLine);$('#printFallback').classList.remove('hidden');
     }
   }
@@ -275,6 +326,7 @@
   const saveOne=p=>p&&downloadEdition([p]);
   const saveAll=()=>downloadEdition(Array.from({length:604},(_,i)=>i+1));
   window.startAutomaticPrintPack=()=>{};
+  window.printRefreshSavedCount=()=>{const d=$('#printDownloadDialog');if(d?.open)refreshDownloadDialog();};
   window.bindPrintedReader=()=>{
     $('#openPrintIndex').onclick=window.openDefaultMushaf;
     $('#printIndex').onclick=()=>leave(false);$('#printFallback').onclick=()=>leave(true);
@@ -286,7 +338,7 @@
     $('#printZoomReset').onclick=()=>{setZoom(1);setTools(false);};
     const tools=$('#printTools'),key=$('#printToolsKey'),sheet=$('#printSheet');
     const toggle=()=>setTools(tools.classList.contains('hidden'));
-    document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(warmTimer);prune([page,shownPage]);}else if(inView()&&shownPage&&!endMatter)warmAround(shownPage,1);});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(warmTimer);prune([page,shownPage]);}else if(inView()&&shownPage&&!endMatter){warmAround(shownPage,1);autoPrepare(shownPage,1);}});
     key.onclick=()=>{toggle();if(!tools.classList.contains('hidden'))$('#printIndex').focus({preventScroll:true});};
     $('#printCloseTools').onclick=e=>{setTools(false);if(e.detail===0)key.focus({preventScroll:true});};
     const jump=()=>{const v=latinDigits($('#printJump').value.trim());if(/^\d{1,3}$/.test(v)&&+v>=1&&+v<=604)showPage(+v);else toast('اكتب رقم صفحة من ١ إلى ٦٠٤');};

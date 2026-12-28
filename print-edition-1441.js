@@ -70,17 +70,44 @@
     if(need&&storage?.quota&&room<need*1.12+2_000_000)throw new DOMException('Not enough storage','QuotaExceededError');
     return {need,m,c};
   }
+  // A page is complete only if both components are stored and verified. Interrupted writes resume safely.
+  async function storePage(m,c,p,signal){
+    const r=m.pages[p-1];if(!r)throw Error('Invalid edition page');
+    const [png,json]=await Promise.all([bytes(c,name(p,'png'),r[0],r[1],signal),geometry(c,p,r,signal)]);
+    unpackGeometry(json,p);assertActive(signal);
+    await c.put(url(name(p,'json')),new Response(json,{headers:{'Content-Type':'application/json'}}));
+    await c.put(url(name(p,'png')),new Response(png,{headers:{'Content-Type':'image/png'}}));
+  }
+  // Quiet preparation while the reader is online: store the pages being read, and the next
+  // few, without any download action. Storage quota is re-checked before every page.
+  let auto=null;
+  async function autoSave(pages){
+    if(!navigator.onLine||navigator.connection?.saveData)return {saved:0,checked:0,reason:'offline'};
+    if(auto)return {saved:0,checked:0,reason:'busy'};
+    auto=(async()=>{
+      const [m,c]=await Promise.all([manifest(),caches.open(CACHE)]);
+      const keys=new Set((await c.keys()).map(k=>k.url));
+      let saved=0,checked=0;
+      for(const p of pages){
+        const row=m.pages[p-1];if(!row)continue;
+        checked++;
+        if(keys.has(url(name(p,'png')))&&keys.has(url(name(p,'json'))))continue;
+        const est=await navigator.storage?.estimate?.().catch(()=>null);
+        if(est?.quota&&Math.max(0,est.quota-est.usage)<(row[1]+row[3])*1.12+2_000_000)throw new DOMException('Not enough storage','QuotaExceededError');
+        await storePage(m,c,p);
+        keys.add(url(name(p,'png')));keys.add(url(name(p,'json')));saved++;
+      }
+      return {saved,checked};
+    })().finally(()=>{auto=null;});
+    return auto;
+  }
   async function download(pages,onStep=()=>{}){
     if(pack)throw Error('Download already running');const operation=new AbortController();pack=operation;const signal=operation.signal;
     const run=async()=>{
       const {m,c}=await storagePlan(pages);const done=new Set((await inventory()).saved);onStep(done.size);
-      for(const p of pages){assertActive(signal);if(done.has(p))continue;const r=m.pages[p-1];const [png,json]=await Promise.all([bytes(c,name(p,'png'),r[0],r[1],signal),geometry(c,p,r,signal)]);unpackGeometry(json,p);assertActive(signal);
-        // A page is complete only if both components are stored and verified. Interrupted writes resume safely.
-        await c.put(url(name(p,'json')),new Response(json,{headers:{'Content-Type':'application/json'}}));
-        await c.put(url(name(p,'png')),new Response(png,{headers:{'Content-Type':'image/png'}}));
-        done.add(p);onStep(done.size);}
+      for(const p of pages){assertActive(signal);if(done.has(p))continue;await storePage(m,c,p,signal);done.add(p);onStep(done.size);}
     };
     try{if(navigator.locks?.request)await navigator.locks.request(CACHE,{ifAvailable:true},async lock=>{if(!lock)throw new DOMException('Download in another tab','InvalidStateError');return run();});else await run();}finally{if(pack===operation)pack=null;}
   }
-  window.privatePrint1441=Object.freeze({obtain,manifest,inventory,download,stop,unpackGeometry,displayBox,transformed,cacheName:CACHE});
+  window.privatePrint1441=Object.freeze({obtain,manifest,inventory,download,autoSave,stop,unpackGeometry,displayBox,transformed,cacheName:CACHE});
 })();
