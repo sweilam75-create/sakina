@@ -110,7 +110,7 @@
   // Automatic offline preparation. Pages are stored as they are read, then the pages ahead are
   // filled in quietly while the reader stays connected, so nothing has to be downloaded by hand.
   const AUTO_METERED_LIMIT=20;
-  let autoFill=null,autoFillStop=false,autoFillSaved=0,autoQuotaNoted=false;
+  let autoFill=null,autoFillStop=false,autoFillSaved=0,autoQuotaNoted=false,autoCompleteNoted=false;
   const autoMetered=()=>{const t=navigator.connection?.type;return !(t==='wifi'||t==='ethernet');};
   const autoReady=()=>navigator.onLine&&!navigator.connection?.saveData&&!autoFillStop;
   async function autoStore(pages){
@@ -138,22 +138,34 @@
   function autoPrepare(p,direction){
     if(!autoReady())return;
     const ahead=[p+direction,p+2*direction].filter(v=>v>=1&&v<=604);
-    autoStore([p,...ahead]).then(checked=>{if(checked)fillAhead(p+direction,direction);}).catch(()=>{});
+    autoStore([p,...ahead]).then(checked=>{if(checked)fillMushaf(p,direction);}).catch(()=>{});
   }
-  function fillAhead(from,direction){
+  // Fill the whole Mushaf, not just the neighbourhood of the reading position: first the pages
+  // ahead of the reader, then wrap around and cover the pages before it. Pages already stored are
+  // skipped, so closing and reopening the app simply continues from what is left.
+  function fillMushaf(from,direction){
     if(autoFill||!autoReady()||!inView()||document.hidden)return;
     autoFill=(async()=>{
-      let p=from;
-      while(p>=1&&p<=604&&autoReady()&&inView()&&!document.hidden){
+      let saved=new Set();
+      try{saved=new Set((await window.privatePrint1441.inventory()).saved);}catch(e){}
+      const order=[];
+      for(let p=from;p>=1&&p<=604;p+=direction)if(!saved.has(p))order.push(p);
+      for(let p=direction>0?1:604;p>=1&&p<=604&&p!==from;p+=direction)if(!saved.has(p))order.push(p);
+      let i=0;
+      while(i<order.length&&autoReady()&&inView()&&!document.hidden){
         if(autoMetered()&&autoFillSaved>=AUTO_METERED_LIMIT)break;
         // Never compete with the page the reader is opening.
         if($('#printSheet').hasAttribute('aria-busy')){await new Promise(r=>setTimeout(r,700));continue;}
-        const batch=[];
-        for(let i=0;i<2&&p>=1&&p<=604;i++,p+=direction)batch.push(p);
+        const batch=order.slice(i,i+2);i+=batch.length;
         const checked=await autoStore(batch);
         if(checked<batch.length)break;
         await new Promise(r=>setTimeout(r,1600));
       }
+      try{
+        const {saved:have}=await window.privatePrint1441.inventory();
+        if(have.length>=604&&!autoCompleteNoted){autoCompleteNoted=true;toast('جميع صفحات المصحف جاهزة دون إنترنت.');}
+      }catch(e){}
+      window.printRefreshSavedCount?.();
     })().finally(()=>{autoFill=null;});
   }
   function clearImage(){
@@ -305,7 +317,22 @@
     try{const {saved,total,remaining}=await window.privatePrint1441.inventory();
       buttonState({have:saved.length,total,saved:saved.includes(downloadPage)});
       $('#printPackSize').textContent=`حزمة طبعة ١٤٤١ هـ: ${formattedSize(total)} · المحفوظ ${AR(saved.length)} من ٦٠٤ · المتبقي ${formattedSize(remaining)}`;
+      autoStatus(saved.length);
     }catch(e){saveStatus('تعذّر التحقق من حزمة الطبعة. أعد المحاولة عند الاتصال.');}
+  }
+  // Say plainly what the automatic preparation is doing, and only claim completion at 604/604.
+  function autoStatus(have){
+    const line=$('#printAutoStatusLine');if(!line)return;
+    const complete=have>=604,type=navigator.connection?.type,metered=autoMetered();
+    if(complete){line.textContent='جميع الصفحات المزخرفة جاهزة دون إنترنت ✓';return;}
+    if(autoFillStop){line.textContent=`توقف التحضير التلقائي: المساحة على الجهاز لا تكفي. المحفوظ ${AR(have)} من ٦٠٤.`;return;}
+    if(!navigator.onLine){line.textContent=`التحضير التلقائي يكمل عند عودة الاتصال. المحفوظ ${AR(have)} من ٦٠٤.`;return;}
+    if(navigator.connection?.saveData){line.textContent=`التحضير التلقائي متوقف لأن وضع توفير البيانات مفعّل. المحفوظ ${AR(have)} من ٦٠٤.`;return;}
+    if(metered&&autoFillSaved>=AUTO_METERED_LIMIT){
+      line.textContent=(type?'توقف التحضير التلقائي على بيانات الجوال':'توقف التحضير التلقائي لأن المتصفح لا يبيّن نوع الاتصال (يُعامل كبيانات جوال)')+` بعد ${AR(autoFillSaved)} صفحة في هذه الجلسة. أكمل على الواي فاي أو اضغط «متابعة تنزيل جميع الصفحات». المحفوظ ${AR(have)} من ٦٠٤.`;
+      return;
+    }
+    line.textContent=(autoFill?'التحضير التلقائي يعمل الآن':'التحضير التلقائي يبدأ عند فتح المصحف')+` — المحفوظ ${AR(have)} من ٦٠٤.`;
   }
   const activeDownload=()=>!!pack;
   async function downloadEdition(pages){
@@ -339,6 +366,7 @@
     const tools=$('#printTools'),key=$('#printToolsKey'),sheet=$('#printSheet');
     const toggle=()=>setTools(tools.classList.contains('hidden'));
     document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(warmTimer);prune([page,shownPage]);}else if(inView()&&shownPage&&!endMatter){warmAround(shownPage,1);autoPrepare(shownPage,1);}});
+    window.addEventListener('online',()=>{if(inView()&&shownPage&&!endMatter)autoPrepare(shownPage,1);});
     key.onclick=()=>{toggle();if(!tools.classList.contains('hidden'))$('#printIndex').focus({preventScroll:true});};
     $('#printCloseTools').onclick=e=>{setTools(false);if(e.detail===0)key.focus({preventScroll:true});};
     const jump=()=>{const v=latinDigits($('#printJump').value.trim());if(/^\d{1,3}$/.test(v)&&+v>=1&&+v<=604)showPage(+v);else toast('اكتب رقم صفحة من ١ إلى ٦٠٤');};
