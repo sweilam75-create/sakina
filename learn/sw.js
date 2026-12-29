@@ -1,4 +1,4 @@
-// Installed module revision: 7e3f681591b4352a432385e2367c8c3fbe460b3f67fae49348c76e0468849da4
+// Installed module revision: 3c1d9a7f0b2e4a86d5c9b7e1f4a2c608d3b9e5f7a1c4d8b6e2f0a9c7d5b3e1f0
 // Map bundle revision: fc6ae279d6781079d4d0ccc9365b17f17f2dc83531245bc78b54036e575b37b7
 const LEARNING='sakina-learning-shell-v1';
 const scope=self.registration.scope;

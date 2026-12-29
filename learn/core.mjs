@@ -46,7 +46,9 @@ export function studyStore(base='../data/study/v1/'){
   while(memo.size>=3)memo.delete(memo.keys().next().value);
   const request=(async()=>{const m=await getManifest(),sig=m.files[name];if(!sig)throw Error('asset');const url=getUrl(name),cache=await storage(),hit=await cache?.match(url);let bytes;
    if(hit)try{bytes=await verify(hit,sig);}catch{} // do not delete an existing cache entry in this feature
-   if(!bytes)bytes=await verify(await fetch(url,{cache:'no-store',credentials:'omit'}),sig);
+   if(!bytes){bytes=await verify(await fetch(url,{cache:'no-store',credentials:'omit'}),sig);
+    // Keep what the reader has already opened so the same surah stays readable offline.
+    try{await cache?.put(url,new Response(bytes.slice(0),{headers:{'Content-Type':'application/gzip'}}));}catch{}}
    return await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
   })().catch(e=>{if(memo.get(name)===request)memo.delete(name);throw e;});
   memo.set(name,request);return request;
